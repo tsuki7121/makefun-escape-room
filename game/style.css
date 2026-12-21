@@ -1796,3 +1796,27 @@ kbd {
 .bunk-label {
   display: none;
 }
+
+/* Playtest polish: clear inventory states, room spacing, brighter signals. */
+.slot.empty { opacity:.42; border-color:#35414d; background:linear-gradient(145deg,#141a22,#0b1016); color:#7e8a96; box-shadow:inset 0 0 12px #0009; }
+.slot.empty .slot-icon { opacity:.48; filter:grayscale(1); }
+.slot.filled { opacity:1; border-color:#b3934e; background:linear-gradient(145deg,#494128,#20221e); color:#fff1bc; box-shadow:0 0 12px #ffd76b35, inset 0 0 0 1px #ffd76b22; }
+.slot.filled .slot-icon { opacity:1; filter:none; }
+.floor-hatch { bottom:8%; }
+.wire-progress { position:absolute; top:7px; right:7px; display:flex; gap:4px; }
+.wire-progress-pip { width:7px; height:7px; border:1px solid #71808d; border-radius:50%; background:#0b1016; }
+.wire-progress-pip.lit { border-color:var(--green); background:var(--green); box-shadow:0 0 8px var(--green); }
+.wire-box-label { padding-right:35px; }
+.panel.shake { animation:panel-shake 300ms ease; }
+@keyframes panel-shake { 0%,100%{translate:0 0} 20%,60%{translate:-6px 0} 40%,80%{translate:6px 0} }
+.lamp.on,.lamp.lit { animation:lamp-pulse 900ms ease-in-out infinite alternate; }
+@keyframes lamp-pulse { from{filter:brightness(.88)} to{filter:brightness(1.3); box-shadow:0 0 17px currentColor, inset 0 0 7px #fff9} }
+.porthole-glass { background:radial-gradient(circle at 10% 24%,#e9f8ff 0 1px,transparent 2px),radial-gradient(circle at 27% 14%,#cceeff 0 1px,transparent 2px),radial-gradient(circle at 38% 31%,#fff 0 1px,transparent 2px),radial-gradient(circle at 57% 18%,#bfe8ff 0 1px,transparent 2px),radial-gradient(circle at 78% 27%,#fff 0 1px,transparent 2px),radial-gradient(circle at 18% 51%,#d7f2ff 0 1px,transparent 2px),radial-gradient(circle at 47% 57%,#fff 0 1px,transparent 2px),radial-gradient(circle at 71% 68%,#cceeff 0 1px,transparent 2px),radial-gradient(circle at 68% 32%,#394f70 0 2%,transparent 26%),radial-gradient(ellipse at 28% 78%,#243653 0 8%,transparent 42%),linear-gradient(145deg,#061020,#10223d 60%,#060d18); }
+body[data-shot="win"] #winPanel { animation:none; }
+.power-readout{width:clamp(62px,7vw,92px);display:grid;gap:4px;flex:0 0 auto}
+.power-label{color:#aab7c3;font-size:9px;font-weight:900;letter-spacing:.15em}
+.power-track{height:8px;overflow:hidden;border:1px solid #627080;border-radius:5px;background:#080d13}
+.power-fill{display:block;width:100%;height:100%;background:linear-gradient(90deg,#ff765e,#ffd76b 35%,#5cff9d);box-shadow:0 0 8px #5cff9d77;transition:width 400ms ease}
+.lock-chip{position:relative}
+.lock-chip::after{content:attr(data-check);position:absolute;right:-4px;bottom:-4px;width:12px;height:12px;display:grid;place-items:center;border:1px solid #43505c;border-radius:50%;background:#111720;color:#8996a3;font-size:8px}
+.lock-chip.solved::after{border-color:var(--green);background:#10291c;color:var(--green)}

@@ -25,6 +25,8 @@ const elements = {
   objective: $('#objective'),
   timer: $('#timer'),
   moves: $('#moves'),
+  powerMeter: $('#powerMeter'),
+  powerFill: $('#powerFill'),
   chipA: $('#chipA'),
   chipB: $('#chipB'),
   chipC: $('#chipC'),
@@ -57,6 +59,7 @@ const elements = {
 
 const sound = new PodSound();
 let state = createState();
+let powerRefilledAt = Date.now();
 let currentMessage = 'Your ears ring. Emergency power hums. Somewhere, a signal repeats.';
 let timerId = null;
 let signalTimeout = null;
@@ -88,6 +91,11 @@ function formatTime(milliseconds) {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
 }
 
+function updateEmergencyPower(now = Date.now()) {
+  const percent = Math.max(18, 100 - (now - powerRefilledAt) / 1200);
+  if (elements.powerFill) elements.powerFill.style.width = `${percent}%`;
+  if (elements.powerMeter) elements.powerMeter.setAttribute('aria-valuenow', String(Math.round(percent)));
+}
 function updateHintVisibility(now = Date.now()) {
   const idleLongEnough = now - state.lastProgressAt >= 40000;
   const shouldShow =
@@ -115,6 +123,7 @@ function render() {
     [elements.chipC, progress.c],
   ]) {
     element.classList.toggle('solved', solved);
+    element.dataset.check = solved ? '✓' : '○';
     element.setAttribute(
       'aria-label',
       `Lock ${element.textContent}: ${solved ? 'solved' : 'unsolved'}`,
@@ -209,6 +218,22 @@ function render() {
     );
   });
 
+  let progressPips = elements.wireBox.querySelector('.wire-progress');
+  if (!progressPips) {
+    progressPips = document.createElement('div');
+    progressPips.className = 'wire-progress';
+    progressPips.setAttribute('aria-hidden', 'true');
+    CODES.wireOrder.forEach(() => {
+      const pip = document.createElement('span');
+      pip.className = 'wire-progress-pip';
+      progressPips.append(pip);
+    });
+    elements.wireBox.append(progressPips);
+  }
+  progressPips.querySelectorAll('.wire-progress-pip').forEach((pip, index) => {
+    pip.classList.toggle('lit', index < state.wireProgress);
+  });
+
   elements.logText.textContent = LOG_TEXT;
   elements.soundBtn.textContent = state.muted ? 'Sound: off' : 'Sound: on';
   elements.soundBtn.setAttribute('aria-pressed', String(state.muted));
@@ -226,6 +251,7 @@ function tickTimer() {
   elements.timer.textContent = formatTime(end - state.startedAt);
   elements.timer.dateTime = `PT${Math.max(0, Math.floor((end - state.startedAt) / 1000))}S`;
   updateHintVisibility(now);
+  updateEmergencyPower(now);
 }
 
 function onHotspot(event) {
@@ -405,6 +431,8 @@ function applyShotState() {
   if (!['cover', 'drawer', 'dial', 'win'].includes(shot)) return false;
 
   shotMode = true;
+  document.body.dataset.shot = shot;
+  powerRefilledAt = Date.now();
   signalStopped = true;
   state = createState();
   closePanels();
