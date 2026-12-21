@@ -1,3 +1,5 @@
+// Run locally by serving game/ as static files in a browser.
+// Set MAKEFUN_OUTPUT_DIR when generating the dossier.
 // KESTREL POD - a single-room escape game in a crashed escape pod.
 // Three locks: a keypad drawer, floor-hatch dials, and signal-order exit wires.
 // A working best-game-01 entry (Node 22, standard library only): the game is this directory's
