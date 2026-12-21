@@ -99,8 +99,24 @@ export function tryDialCode(state) {
 
   state.hatchOpen = true;
   state.inventory.fuse = true;
+  state.inventory.chart = true;
   completeStage(state, state.drawerOpen ? 'fuse' : 'drawer');
   return true;
+}
+
+export function pressStar(state, name) {
+  if (!state.inventory.chart || state.starsDone || state.doorOpen) return { result: 'ignored', progress: state.starProgress };
+  state.moves += 1;
+  if (name !== CODES.starOrder[state.starProgress]) {
+    state.starProgress = 0; state.wrongAttempts += 1;
+    return { result: 'reset', progress: 0 };
+  }
+  state.starProgress += 1; recordProgress(state);
+  if (state.starProgress === CODES.starOrder.length) {
+    state.starsDone = true; completeStage(state, state.fuseInserted ? 'wires' : 'fuse');
+    return { result: 'opened', progress: state.starProgress };
+  }
+  return { result: 'progress', progress: state.starProgress };
 }
 
 export function pressWire(state, color) {
@@ -110,7 +126,7 @@ export function pressWire(state, color) {
   });
 
   if (
-    !state.fuseInserted ||
+    !state.fuseInserted || !state.starsDone ||
     state.doorOpen ||
     !CODES.wireOrder.includes(color)
   ) {
@@ -149,5 +165,6 @@ export function stageProgress(state) {
     a: Boolean(state.drawerOpen),
     b: Boolean(state.hatchOpen),
     c: Boolean(state.doorOpen),
+    d: Boolean(state.starsDone),
   };
 }

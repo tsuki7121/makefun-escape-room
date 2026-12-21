@@ -15,6 +15,7 @@ import {
   pressWire,
   canInsertFuse,
   stageProgress,
+  pressStar,
 } from './locks.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -30,6 +31,12 @@ const elements = {
   chipA: $('#chipA'),
   chipB: $('#chipB'),
   chipC: $('#chipC'),
+  chipD: $('#chipD'),
+  titleScreen: $('#titleScreen'),
+  beginBtn: $('#beginBtn'),
+  starPanel: $('#starPanel'),
+  starProgress: $('#starProgress'),
+  slotChart: $('#slotChart'),
   hintBtn: $('#hintBtn'),
   soundBtn: $('#soundBtn'),
   restartBtn: $('#restartBtn'),
@@ -121,6 +128,7 @@ function render() {
     [elements.chipA, progress.a],
     [elements.chipB, progress.b],
     [elements.chipC, progress.c],
+    [elements.chipD, progress.d],
   ]) {
     element.classList.toggle('solved', solved);
     element.dataset.check = solved ? '✓' : '○';
@@ -234,6 +242,18 @@ function render() {
     pip.classList.toggle('lit', index < state.wireProgress);
   });
 
+  elements.slotChart.classList.toggle('filled', state.inventory.chart);
+  elements.slotChart.classList.toggle('empty', !state.inventory.chart);
+  elements.slotChart.disabled = !state.inventory.chart;
+  elements.slotChart.setAttribute('aria-label', `Star Chart: ${state.inventory.chart ? 'in inventory' : 'not yet found'}`);
+  elements.starProgress.textContent = CODES.starOrder.map((_, i) => i < state.starProgress || state.starsDone ? '●' : '○').join(' ');
+  $$('.star-btn').forEach((b) => {
+    const idx = CODES.starOrder.indexOf(b.dataset.star);
+    b.classList.toggle('lit', state.starsDone ? idx >= 0 : idx >= 0 && idx < state.starProgress);
+  });
+  const pts = [[12,37],[34,16],[55,35],[74,11],[90,29]].slice(0, state.starsDone ? 5 : state.starProgress).map(p=>p.join(',')).join(' ');
+  const poly = $('#starPolyline'); if (poly) poly.setAttribute('points', pts);
+  document.body.dataset.stage = stage;
   elements.logText.textContent = LOG_TEXT;
   elements.soundBtn.textContent = state.muted ? 'Sound: off' : 'Sound: on';
   elements.soundBtn.setAttribute('aria-pressed', String(state.muted));
@@ -313,12 +333,14 @@ function onHotspot(event) {
       return;
     }
 
-    setMessage('The panel is live. Repeat the wall beacon’s signal order on the wire terminals.');
+    setMessage(state.starsDone ? 'The panel is live. Repeat the wall beacon’s signal order on the wire terminals.' : 'The panel is live, but the airlock still refuses: the star alignment (Lock D) is not set.');
     return;
   }
 
   if (action === 'porthole') {
-    setMessage(FLAVOR.porthole);
+    if (state.starsDone) { setMessage('The constellation holds steady beyond the glass. Home has a direction again.'); return; }
+    if (state.inventory.chart) { openPanel(elements.starPanel); setMessage('You raise the star chart to the porthole. Five bright stars wait.'); return; }
+    setMessage(FLAVOR.porthole + ' Something in this pod must chart those stars.');
   } else if (action === 'bunk') {
     if (!state.bunkSearched) {
       state.bunkSearched = true;
@@ -397,7 +419,10 @@ function winGame() {
 
   setTimeout(() => {
     const elapsed = state.finishedAt - state.startedAt;
-    elements.winStats.textContent = `Time: ${formatTime(elapsed)} · Moves: ${state.moves}`;
+    const score = elapsed / 1000 + state.moves * 2 + state.wrongAttempts * 15 + state.hintLevel * 10;
+    const rank = score < 240 ? 'S' : score < 420 ? 'A' : score < 720 ? 'B' : 'C';
+    const rankEl = $('#winRank'); if (rankEl) rankEl.textContent = `ESCAPE RANK · ${rank}`;
+    elements.winStats.textContent = `Time: ${formatTime(elapsed)} · Moves: ${state.moves} · Locks 4/4`;
     openPanel(elements.winPanel);
   }, 900);
 }
@@ -408,6 +433,7 @@ function resetGame() {
   state.muted = muted;
   currentMessage = 'Your ears ring. Emergency power hums. Somewhere, a signal repeats.';
   bunkSearched = false;
+  elements.titleScreen.hidden = true;
   closePanels();
 
   signalStopped = false;
@@ -428,7 +454,7 @@ function resetGame() {
 
 function applyShotState() {
   const shot = new URLSearchParams(window.location.search).get('shot');
-  if (!['cover', 'drawer', 'dial', 'win'].includes(shot)) return false;
+  if (!['cover', 'drawer', 'dial', 'stars', 'win'].includes(shot)) return false;
 
   shotMode = true;
   document.body.dataset.shot = shot;
@@ -438,10 +464,12 @@ function applyShotState() {
   closePanels();
 
   if (shot === 'cover') {
+    elements.titleScreen.hidden = false;
     currentMessage = 'Your ears ring. Emergency power hums. Somewhere, a signal repeats.';
     $('.lamp[data-color="blue"]')?.classList.add('on');
   }
 
+  elements.titleScreen.hidden = shot === 'cover' ? false : true;
   if (shot === 'drawer') {
     state.drawerOpen = true;
     state.inventory.log = true;
@@ -463,6 +491,15 @@ function applyShotState() {
     openPanel(elements.dialPanel);
   }
 
+  if (shot === 'stars') {
+    state.drawerOpen = true; state.hatchOpen = true;
+    state.inventory.log = true; state.inventory.shard = true;
+    state.inventory.fuse = true; state.inventory.chart = true;
+    state.starProgress = 3; state.stage = 'stars';
+    currentMessage = 'Vega, Rigel, Antares — the constellation is taking shape.';
+    openPanel(elements.starPanel);
+  }
+
   if (shot === 'win') {
     state.drawerOpen = true;
     state.hatchOpen = true;
@@ -471,13 +508,17 @@ function applyShotState() {
     state.inventory.log = true;
     state.inventory.shard = true;
     state.inventory.fuse = true;
+    state.inventory.chart = true;
+    state.starsDone = true;
+    state.starProgress = 5;
     state.wireProgress = CODES.wireOrder.length;
     state.stage = 'escaped';
     state.finishedAt = state.startedAt + 187000;
     state.moves = 18;
     state.startedAt = state.finishedAt - 187000;
     currentMessage = 'The exit hatch opens into white light.';
-    elements.winStats.textContent = 'Time: 03:07 · Moves: 18';
+    elements.winStats.textContent = 'Time: 03:07 · Moves: 18 · Locks 4/4';
+    const r = $('#winRank'); if (r) r.textContent = 'ESCAPE RANK · S';
     openPanel(elements.winPanel);
   }
 
@@ -595,7 +636,7 @@ function tryOpenDial() {
   if (opened) {
     sound.clunk();
     sound.pickup();
-    setMessage('The floor hatch releases. A spare fuse is inside.');
+    setMessage('The floor hatch releases. Inside: a spare fuse — and a hand-drawn star chart.');
     render();
     setTimeout(() => {
       closePanels();
@@ -709,6 +750,37 @@ elements.slotFuse.addEventListener('click', () => {
   }
 });
 
+$$('.star-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    sound.ensure();
+    const result = pressStar(state, btn.dataset.star);
+    if (result.result === 'reset') {
+      sound.denied();
+      elements.starPanel.classList.remove('shake'); void elements.starPanel.offsetWidth;
+      elements.starPanel.classList.add('shake');
+      setMessage('The alignment breaks. The chart line starts again at Vega.');
+    } else if (result.result === 'opened') {
+      sound.unlocked(); sound.pickup();
+      setMessage('Vega to Sirius — the constellation locks. Somewhere in the airlock, a bolt lets go.');
+      render();
+      setTimeout(() => { closePanels(); render(); }, 800);
+      return;
+    } else if (result.result === 'progress') {
+      sound.wireZap('blue');
+      setMessage(`${btn.dataset.star} holds. ${state.starProgress} of 5 stars aligned.`);
+    }
+    render();
+  });
+});
+elements.slotChart.addEventListener('click', () => {
+  if (state.inventory.chart) openPanel(elements.starPanel);
+});
+elements.beginBtn.addEventListener('click', () => {
+  sound.ensure();
+  elements.titleScreen.hidden = true;
+  state.startedAt = Date.now(); state.lastProgressAt = Date.now();
+  setMessage('Your ears ring. Emergency power hums. Somewhere, a signal repeats.');
+});
 elements.hintBtn.addEventListener('click', showHint);
 elements.restartBtn.addEventListener('click', resetGame);
 elements.winRestart.addEventListener('click', resetGame);

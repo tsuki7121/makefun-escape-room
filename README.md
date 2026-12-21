@@ -1,6 +1,6 @@
 # KESTREL POD
 
-Wake alone in a crashed escape pod and work through its three linked locks to reach the exit. Read the room, recover the crew log, and watch the repeating signal before the pod’s emergency power runs out.
+Wake alone in a crashed escape pod and work through its four linked locks to reach the exit. Read the room, recover the crew log, and watch the repeating signal before the pod’s emergency power runs out.
 
 ## How to play
 
@@ -19,7 +19,9 @@ Lock A is the console drawer. Its clue is stamped on the pod’s wall nameplate.
 
 Lock B is the floor hatch. The recovered Log Page contains its dial clue.
 
-Lock C is the exit hatch. Restore its power with the part found beneath the floor hatch, then follow the repeating signal lamps on the wall. The log points you toward the signal order.
+Lock D is the porthole star chart. Beneath the floor hatch, beside the fuse, lies a hand-drawn chart: touch Vega, Rigel, Antares, Polaris and Sirius in order to align the way home.
+
+Lock C is the exit hatch. Restore its power with the fuse, complete the star alignment, then follow the repeating signal lamps on the wall.
 
 ## Files
 
@@ -32,11 +34,12 @@ Lock C is the exit hatch. Restore its power with the part found beneath the floo
 
 ## Offline play and screenshots
 
-The game uses no external assets, fonts, libraries, or network requests. All sound is synthesized in the browser with Web Audio.
+The game uses no external fonts, libraries, or network requests; the painted pod backdrop ships locally as `game/assets/pod.webp`. All sound is synthesized in the browser with Web Audio.
 
 For staged screenshots, add one of these query strings to `game/index.html`:
 
 - `?shot=cover`
 - `?shot=drawer`
 - `?shot=dial`
+- `?shot=stars`
 - `?shot=win`

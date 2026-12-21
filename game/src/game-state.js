@@ -2,6 +2,7 @@ export const CODES = {
   keypad: '7391',
   dial: [4, 1, 8],
   wireOrder: ['blue', 'red', 'green', 'blue'],
+  starOrder: ['Vega', 'Rigel', 'Antares', 'Polaris', 'Sirius'],
 };
 
 export const LOG_TEXT = `CREW LOG · EMERGENCY MAINTENANCE
@@ -11,6 +12,9 @@ Floor hatch dial: 4-1-8.
 A spare fuse is stored beneath the hatch. Fit it into the exit panel.
 
 The door remembers the signal order.
+Beneath the hatch lies my star chart. Align the porthole stars:
+VEGA → RIGEL → ANTARES → POLARIS → SIRIUS.
+Only then will the airlock believe you know where home is.
 
 I left the beacon running. Watch its lamps through a whole cycle.
 If you find this, keep breathing. There is still a way out.`;
@@ -32,6 +36,7 @@ const OBJECTIVES = {
   drawer: 'Find a way to open the console drawer.',
   dial: 'Read the recovered log and open the floor hatch.',
   fuse: 'Fit the recovered fuse into the exit panel.',
+  stars: 'Align the porthole stars from the recovered star chart.',
   wires: 'Repeat the signal order at the exit wire terminals.',
   escaped: 'Exit released. You made it out.',
 };
@@ -51,6 +56,11 @@ const HINTS = {
     'The floor hatch held a replacement part for the powerless exit panel.',
     'The fuse belongs in the slot beside the exit hatch.',
     'Click the exit hatch to insert the fuse from your inventory.',
+  ],
+  stars: [
+    'The star chart names five bright stars. Touch them at the porthole in chart order.',
+    'Follow the chart line from the blue-white star to the brightest one.',
+    'Click the porthole stars in this order: VEGA, RIGEL, ANTARES, POLARIS, SIRIUS.',
   ],
   wires: [
     'The log says the door remembers the signal order. Watch the wall lamps repeat.',
@@ -72,11 +82,14 @@ export function createState() {
     drawerOpen: false,
     hatchOpen: false,
     fuseInserted: false,
+    starsDone: false,
+    starProgress: 0,
     doorOpen: false,
     inventory: {
       log: false,
       shard: false,
       fuse: false,
+      chart: false,
     },
     keypadEntry: '',
     dials: [0, 0, 0],
@@ -98,6 +111,7 @@ export function stageOf(state) {
   if (state.doorOpen) return 'escaped';
   if (!state.drawerOpen) return 'drawer';
   if (!state.hatchOpen) return 'dial';
+  if (!state.starsDone) return 'stars';
   if (!state.fuseInserted) return 'fuse';
   return 'wires';
 }

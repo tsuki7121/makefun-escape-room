@@ -34,6 +34,7 @@
           <span id="chipA" class="lock-chip" aria-label="Lock A: unsolved">A</span>
           <span id="chipB" class="lock-chip" aria-label="Lock B: unsolved">B</span>
           <span id="chipC" class="lock-chip" aria-label="Lock C: unsolved">C</span>
+          <span id="chipD" class="lock-chip" aria-label="Lock D: unsolved">D</span>
         </div>
 
         <div class="power-readout" aria-label="Emergency power"><span class="power-label">POWER</span><div id="powerMeter" class="power-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="powerFill" class="power-fill"></span></div></div>
@@ -247,6 +248,35 @@
         <div class="escape-light" aria-hidden="true"></div>
       </section>
 
+      <div id="titleScreen" class="title-screen">
+        <div class="title-card">
+          <p class="eyebrow">A SINGLE-ROOM ESCAPE · FOUR LOCKS · ONE WAY HOME</p>
+          <h2 class="title-big">KESTREL<br>POD</h2>
+          <p class="title-sub">You wake alone in a crashed escape pod, orbiting a ringed giant.<br>Read the room. Recover the log. Align the stars. Open the airlock.</p>
+          <div class="title-locks"><span>A · KEYPAD</span><span>B · DIALS</span><span>D · STAR CHART</span><span>C · SIGNAL WIRES</span></div>
+          <button id="beginBtn" class="begin-button" type="button">BEGIN ESCAPE</button>
+          <p class="title-help">Mouse + keyboard · Hints with <kbd>H</kbd> · Sound on recommended</p>
+        </div>
+      </div>
+
+      <section id="starPanel" class="panel star-panel" role="dialog" aria-modal="true" aria-labelledby="starTitle" hidden>
+        <button class="panel-close" type="button" data-close aria-label="Close star chart">×</button>
+        <p class="eyebrow">LOCK D · PORTHOLE STAR CHART</p>
+        <h2 id="starTitle">Align the way home</h2>
+        <p class="panel-description">The recovered chart traces one constellation: <b>VEGA → RIGEL → ANTARES → POLARIS → SIRIUS</b>. Touch the five bright stars in that order.</p>
+        <div class="star-field" role="group" aria-label="Clickable stars">
+          <svg class="star-lines" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true"><polyline id="starPolyline" points="" /></svg>
+          <button class="star-btn" type="button" data-star="Vega" style="left:12%;top:62%"><i></i><span>VEGA</span></button>
+          <button class="star-btn" type="button" data-star="Rigel" style="left:34%;top:26%"><i></i><span>RIGEL</span></button>
+          <button class="star-btn" type="button" data-star="Antares" style="left:55%;top:58%"><i></i><span>ANTARES</span></button>
+          <button class="star-btn" type="button" data-star="Polaris" style="left:74%;top:18%"><i></i><span>POLARIS</span></button>
+          <button class="star-btn" type="button" data-star="Sirius" style="left:90%;top:48%"><i></i><span>SIRIUS</span></button>
+          <button class="star-btn decoy" type="button" data-star="Mira" style="left:24%;top:12%"><i></i><span>MIRA</span></button>
+          <button class="star-btn decoy" type="button" data-star="Altair" style="left:66%;top:82%"><i></i><span>ALTAIR</span></button>
+        </div>
+        <p id="starProgress" class="star-progress" aria-live="polite">○ ○ ○ ○ ○</p>
+      </section>
+
       <section id="keypadPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="keypadTitle" hidden>
         <button class="panel-close" type="button" data-close aria-label="Close keypad">×</button>
         <p class="eyebrow">LOCK A · CONSOLE DRAWER</p>
@@ -314,6 +344,7 @@ The door remembers the signal order.</p>
         <p class="eyebrow">KESTREL POD · EXIT RELEASED</p>
         <h2 id="winTitle">You made it out.</h2>
         <p class="win-description">The hatch opens into white light. Behind you, the beacon keeps calling.</p>
+        <p id="winRank" class="win-rank">RANK S</p>
         <p id="winStats">Time: 00:00 · Moves: 0</p>
         <button id="winRestart" class="primary-button" type="button">Play again <kbd>R</kbd></button>
       </section>
@@ -330,6 +361,10 @@ The door remembers the signal order.</p>
           <button id="slotShard" class="slot empty" type="button" aria-label="Keycard Shard: not yet found" disabled>
             <span class="slot-icon icon-shard" aria-hidden="true"><span class="icon-card"></span></span>
             <span class="slot-name">Keycard Shard</span>
+          </button>
+          <button id="slotChart" class="slot empty" type="button" aria-label="Star Chart: not yet found" disabled>
+            <span class="slot-icon icon-chart" aria-hidden="true"><span class="icon-star">✦</span></span>
+            <span class="slot-name">Star Chart</span>
           </button>
           <button id="slotFuse" class="slot empty" type="button" aria-label="Fuse: not yet found" disabled>
             <span class="slot-icon icon-fuse" aria-hidden="true"><span class="icon-cartridge"></span></span>
