@@ -164,7 +164,7 @@ export function stageProgress(state) {
   return {
     a: Boolean(state.drawerOpen),
     b: Boolean(state.hatchOpen),
-    c: Boolean(state.doorOpen),
-    d: Boolean(state.starsDone),
+    c: Boolean(state.starsDone),
+    d: Boolean(state.doorOpen),
   };
 }

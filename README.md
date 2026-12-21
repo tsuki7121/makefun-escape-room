@@ -11,7 +11,7 @@ Serve the repository as static files and open `game/`, or open `game/index.html`
 - Click the dial arrows or numbers to turn a dial. Use **Left/Right** to select a dial and **Up/Down** to turn it; the mouse wheel also turns the dial under the pointer.
 - Click wire terminals to enter the signal sequence.
 - Click the Log Page in your inventory to read it again.
-- Press **H** when the hint button is available. Press **R** after escaping to restart.
+- Press **H** or the Hint button for a graduated hint (three levels per lock). Clicking the Log Page or Star Chart in the inventory reopens its clue. Press **R** after escaping to restart.
 
 ## The locks
 
@@ -19,9 +19,9 @@ Lock A is the console drawer. Its clue is stamped on the pod’s wall nameplate.
 
 Lock B is the floor hatch. The recovered Log Page contains its dial clue.
 
-Lock D is the porthole star chart. Beneath the floor hatch, beside the fuse, lies a hand-drawn chart: touch Vega, Rigel, Antares, Polaris and Sirius in order to align the way home.
+Lock C is the porthole star chart. Beneath the floor hatch, beside the fuse, lies a hand-drawn chart: touch Vega, Rigel, Antares, Polaris and Sirius in order to align the way home.
 
-Lock C is the exit hatch. Restore its power with the fuse, complete the star alignment, then follow the repeating signal lamps on the wall.
+Lock D is the exit hatch. Restore its power with the fuse, complete the star alignment, then follow the repeating signal lamps on the wall.
 
 ## Files
 

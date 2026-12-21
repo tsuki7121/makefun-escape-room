@@ -196,9 +196,9 @@
               <span class="wheel-hub"></span>
             </div>
           </div>
-          <span class="lock-label">C <span>WIRES</span></span>
+          <span class="lock-label">D <span>WIRES</span></span>
           <span id="doorLight" class="status-light" role="img" aria-label="Exit panel has no power"></span>
-          <button class="hotspot" type="button" data-action="door" data-label="Inspect exit hatch" aria-label="Inspect lock C, the exit hatch and fuse slot"></button>
+          <button class="hotspot" type="button" data-action="door" data-label="Inspect exit hatch" aria-label="Inspect lock D, the exit hatch and fuse slot"></button>
           <div id="fuseSlot" class="fuse-slot" role="img" aria-label="Empty fuse slot">
             <span class="fuse-contact" aria-hidden="true"></span>
             <span class="fuse-window" aria-hidden="true"></span>
@@ -244,6 +244,7 @@
           <button class="hotspot" type="button" data-action="hatch" data-label="Inspect floor hatch" aria-label="Inspect lock B, the floor hatch dials" aria-controls="dialPanel"></button>
         </div>
 
+        <div class="dust" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div class="room-vignette" aria-hidden="true"></div>
         <div class="escape-light" aria-hidden="true"></div>
       </section>
@@ -253,7 +254,7 @@
           <p class="eyebrow">A SINGLE-ROOM ESCAPE · FOUR LOCKS · ONE WAY HOME</p>
           <h2 class="title-big">KESTREL<br>POD</h2>
           <p class="title-sub">You wake alone in a crashed escape pod, orbiting a ringed giant.<br>Read the room. Recover the log. Align the stars. Open the airlock.</p>
-          <div class="title-locks"><span>A · KEYPAD</span><span>B · DIALS</span><span>D · STAR CHART</span><span>C · SIGNAL WIRES</span></div>
+          <div class="title-locks"><span>A · KEYPAD</span><span>B · DIALS</span><span>C · STAR CHART</span><span>D · SIGNAL WIRES</span></div>
           <button id="beginBtn" class="begin-button" type="button">BEGIN ESCAPE</button>
           <p class="title-help">Mouse + keyboard · Hints with <kbd>H</kbd> · Sound on recommended</p>
         </div>
@@ -261,7 +262,7 @@
 
       <section id="starPanel" class="panel star-panel" role="dialog" aria-modal="true" aria-labelledby="starTitle" hidden>
         <button class="panel-close" type="button" data-close aria-label="Close star chart">×</button>
-        <p class="eyebrow">LOCK D · PORTHOLE STAR CHART</p>
+        <p class="eyebrow">LOCK C · PORTHOLE STAR CHART</p>
         <h2 id="starTitle">Align the way home</h2>
         <p class="panel-description">The recovered chart traces one constellation: <b>VEGA → RIGEL → ANTARES → POLARIS → SIRIUS</b>. Touch the five bright stars in that order.</p>
         <div class="star-field" role="group" aria-label="Clickable stars">
@@ -281,7 +282,7 @@
         <button class="panel-close" type="button" data-close aria-label="Close keypad">×</button>
         <p class="eyebrow">LOCK A · CONSOLE DRAWER</p>
         <h2 id="keypadTitle">Access code</h2>
-        <p class="panel-description">Enter the four-digit identification code.</p>
+        <p class="panel-description" id="keypadDesc">Enter the four-digit identification code.</p>
         <output id="keypadDisplay" class="keypad-display" aria-label="Entered code" aria-live="polite">____</output>
         <div class="keypad-grid" role="group" aria-label="Numeric keypad">
           <button class="key" type="button" data-key="1">1</button>
@@ -346,6 +347,12 @@ The door remembers the signal order.</p>
         <p class="win-description">The hatch opens into white light. Behind you, the beacon keeps calling.</p>
         <p id="winRank" class="win-rank">RANK S</p>
         <p id="winStats">Time: 00:00 · Moves: 0</p>
+        <ul class="win-recap" aria-label="Escape log">
+          <li><b>A</b> Nameplate SN 7391 opened the drawer</li>
+          <li><b>B</b> Crew log dials 4-1-8 freed fuse + chart</li>
+          <li><b>C</b> Vega → Sirius aligned the way home</li>
+          <li><b>D</b> Beacon order blue-red-green-blue released the hatch</li>
+        </ul>
         <button id="winRestart" class="primary-button" type="button">Play again <kbd>R</kbd></button>
       </section>
 

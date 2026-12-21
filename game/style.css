@@ -1880,3 +1880,14 @@ body[data-shot="win"] #winPanel { animation:none; }
 .hotspot,.drawer-unit>.hotspot,.floor-hatch>.hotspot,.exit-door>.hotspot{appearance:none;-webkit-appearance:none;box-shadow:none!important;border:none!important;outline:none}
 #porthole,#drawerUnit,#floorHatch,#exitDoor,#bunk,#vent{filter:none!important}
 .hotspot::after{bottom:auto!important}
+
+/* v4: unlocked keypad, win recap, drifting dust */
+.keypad-display.solved{color:#7dffb0;border-color:rgba(125,255,176,.65);box-shadow:0 0 18px rgba(80,255,160,.35) inset,0 0 14px rgba(80,255,160,.25)}
+#keypadDesc{transition:color .3s}
+.win-recap{list-style:none;margin:14px auto 4px;padding:12px 18px;max-width:460px;text-align:left;background:rgba(10,18,28,.55);border:1px solid rgba(140,220,255,.25);border-radius:12px;font-size:13px;line-height:1.9;color:#cfe8f5}
+.win-recap b{display:inline-grid;place-items:center;width:20px;height:20px;margin-right:8px;border-radius:50%;background:#123;color:#7dffb0;border:1px solid rgba(125,255,176,.6);font-size:11px}
+.dust{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.dust span{position:absolute;width:3px;height:3px;border-radius:50%;background:rgba(255,230,180,.55);box-shadow:0 0 6px rgba(255,210,140,.8);animation:dustdrift 11s linear infinite}
+.dust span:nth-child(1){left:12%;top:78%}.dust span:nth-child(2){left:24%;top:64%;animation-delay:-3s}.dust span:nth-child(3){left:36%;top:82%;animation-delay:-6s}.dust span:nth-child(4){left:47%;top:58%;animation-delay:-2s}.dust span:nth-child(5){left:58%;top:74%;animation-delay:-8s}.dust span:nth-child(6){left:66%;top:50%;animation-delay:-4s}.dust span:nth-child(7){left:73%;top:80%;animation-delay:-7s}.dust span:nth-child(8){left:81%;top:62%;animation-delay:-1s}.dust span:nth-child(9){left:88%;top:72%;animation-delay:-5s}.dust span:nth-child(10){left:30%;top:40%;animation-delay:-9s}.dust span:nth-child(11){left:52%;top:34%;animation-delay:-2.5s}.dust span:nth-child(12){left:92%;top:44%;animation-delay:-6.5s}
+@keyframes dustdrift{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}85%{opacity:.7}100%{transform:translate(26px,-120px);opacity:0}}
+body[data-shot] .dust span{animation:none;opacity:.75}

@@ -104,10 +104,7 @@ function updateEmergencyPower(now = Date.now()) {
   if (elements.powerMeter) elements.powerMeter.setAttribute('aria-valuenow', String(Math.round(percent)));
 }
 function updateHintVisibility(now = Date.now()) {
-  const idleLongEnough = now - state.lastProgressAt >= 40000;
-  const shouldShow =
-    stateOfGame() !== 'escaped' &&
-    (idleLongEnough || state.wrongAttempts >= 3);
+  const shouldShow = stateOfGame() !== 'escaped';
 
   elements.hintBtn.hidden = !shouldShow;
 }
@@ -191,6 +188,8 @@ function render() {
     `Fuse: ${state.inventory.fuse ? (state.fuseInserted ? 'installed' : 'in inventory') : 'not yet found'}`,
   );
 
+  const kd = $('#keypadDesc'); if (kd) kd.textContent = state.drawerOpen ? '✓ DRAWER OPEN — Log Page and Keycard Shard recovered.' : 'Enter the four-digit identification code.';
+  elements.keypadDisplay.classList.toggle('solved', state.drawerOpen);
   const entryLength = state.keypadEntry.length;
   elements.keypadDisplay.textContent =
     state.keypadEntry + '•'.repeat(Math.max(0, 4 - entryLength)) || '____';
@@ -333,7 +332,7 @@ function onHotspot(event) {
       return;
     }
 
-    setMessage(state.starsDone ? 'The panel is live. Repeat the wall beacon’s signal order on the wire terminals.' : 'The panel is live, but the airlock still refuses: the star alignment (Lock D) is not set.');
+    setMessage(state.starsDone ? 'The panel is live. Repeat the wall beacon’s signal order on the wire terminals.' : 'The panel is live, but the airlock still refuses: the star alignment (Lock C) is not set.');
     return;
   }
 
@@ -470,7 +469,9 @@ function applyShotState() {
   }
 
   elements.titleScreen.hidden = shot === 'cover' ? false : true;
+  $('.lamp[data-color="blue"]')?.classList.add('on');
   if (shot === 'drawer') {
+    state.startedAt = Date.now() - 47000; state.moves = 6;
     state.drawerOpen = true;
     state.inventory.log = true;
     state.inventory.shard = true;
@@ -481,6 +482,7 @@ function applyShotState() {
   }
 
   if (shot === 'dial') {
+    state.startedAt = Date.now() - 89000; state.moves = 10;
     state.drawerOpen = true;
     state.inventory.log = true;
     state.inventory.shard = true;
@@ -492,6 +494,7 @@ function applyShotState() {
   }
 
   if (shot === 'stars') {
+    state.startedAt = Date.now() - 133000; state.moves = 13;
     state.drawerOpen = true; state.hatchOpen = true;
     state.inventory.log = true; state.inventory.shard = true;
     state.inventory.fuse = true; state.inventory.chart = true;

@@ -33,11 +33,11 @@ export const FLAVOR = {
 };
 
 const OBJECTIVES = {
-  drawer: 'Find a way to open the console drawer.',
-  dial: 'Read the recovered log and open the floor hatch.',
-  fuse: 'Fit the recovered fuse into the exit panel.',
-  stars: 'Align the porthole stars from the recovered star chart.',
-  wires: 'Repeat the signal order at the exit wire terminals.',
+  drawer: 'Lock A — find a way to open the console drawer.',
+  dial: 'Lock B — read the recovered log and open the floor hatch.',
+  fuse: 'Lock D — fit the recovered fuse into the exit panel.',
+  stars: 'Lock C — align the porthole stars from the recovered star chart.',
+  wires: 'Lock D — repeat the signal order at the exit wire terminals.',
   escaped: 'Exit released. You made it out.',
 };
 
