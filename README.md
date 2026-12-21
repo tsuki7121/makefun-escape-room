@@ -1,0 +1,42 @@
+# KESTREL POD
+
+Wake alone in a crashed escape pod and work through its three linked locks to reach the exit. Read the room, recover the crew log, and watch the repeating signal before the pod’s emergency power runs out.
+
+## How to play
+
+Serve the repository as static files and open `game/`, or open `game/index.html` through a local server. The game is designed for desktop browsers.
+
+- Click the highlighted room objects to inspect or interact with them.
+- Click keypad buttons or type digits while the keypad is open. Use **Backspace** to erase, **Enter** to submit, and **Esc** to close a panel.
+- Click the dial arrows or numbers to turn a dial. Use **Left/Right** to select a dial and **Up/Down** to turn it; the mouse wheel also turns the dial under the pointer.
+- Click wire terminals to enter the signal sequence.
+- Click the Log Page in your inventory to read it again.
+- Press **H** when the hint button is available. Press **R** after escaping to restart.
+
+## The locks
+
+Lock A is the console drawer. Its clue is stamped on the pod’s wall nameplate.
+
+Lock B is the floor hatch. The recovered Log Page contains its dial clue.
+
+Lock C is the exit hatch. Restore its power with the part found beneath the floor hatch, then follow the repeating signal lamps on the wall. The log points you toward the signal order.
+
+## Files
+
+- `game/index.html` — game structure and accessible controls
+- `game/style.css` — room art, layout, panels, and visual states
+- `game/src/game-state.js` — game state, objectives, hints, and flavor text
+- `game/src/sound.js` — synthesized Web Audio effects
+- `game/src/locks.js` — keypad, dial, wire, and lock logic
+- `game/src/main.js` — interface wiring and game flow
+
+## Offline play and screenshots
+
+The game uses no external assets, fonts, libraries, or network requests. All sound is synthesized in the browser with Web Audio.
+
+For staged screenshots, add one of these query strings to `game/index.html`:
+
+- `?shot=cover`
+- `?shot=drawer`
+- `?shot=dial`
+- `?shot=win`

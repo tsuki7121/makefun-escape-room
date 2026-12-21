@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#12161f">
+  <meta name="description" content="KESTREL POD — a single-room escape game aboard a crashed escape pod.">
+  <title>KESTREL POD — Escape Room</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="src/main.js"></script>
+</head>
+<body>
+  <main id="game" aria-label="KESTREL POD escape room">
+    <div id="stage" class="stage">
+      <header id="hud">
+        <div class="hud-heading">
+          <p class="eyebrow">EMERGENCY RECOVERY SYSTEM</p>
+          <h1>KESTREL POD</h1>
+          <p id="objective">Find a way to open the console drawer.</p>
+        </div>
+
+        <div class="hud-stats" aria-label="Run statistics">
+          <div class="stat">
+            <span class="stat-label">TIME</span>
+            <time id="timer" datetime="PT0S">00:00</time>
+          </div>
+          <div class="stat">
+            <span class="stat-label">MOVES</span>
+            <span id="moves">0</span>
+          </div>
+        </div>
+
+        <div class="lock-chips" aria-label="Lock status">
+          <span id="chipA" class="lock-chip" aria-label="Lock A: unsolved">A</span>
+          <span id="chipB" class="lock-chip" aria-label="Lock B: unsolved">B</span>
+          <span id="chipC" class="lock-chip" aria-label="Lock C: unsolved">C</span>
+        </div>
+
+        <nav class="hud-controls" aria-label="Game controls">
+          <button id="hintBtn" class="hud-button" type="button" hidden aria-label="Get a hint (H)">Hint <kbd>H</kbd></button>
+          <button id="soundBtn" class="hud-button" type="button" aria-pressed="false" aria-label="Mute sound">Sound: on</button>
+          <button id="restartBtn" class="hud-button" type="button" aria-label="Restart game">Restart</button>
+        </nav>
+      </header>
+
+      <section id="room" aria-label="Interior of the crashed escape pod">
+        <div class="wall" aria-hidden="true">
+          <div class="wall-panel wall-panel-left"></div>
+          <div class="wall-panel wall-panel-center"></div>
+          <div class="wall-panel wall-panel-right"></div>
+          <span class="wall-seam wall-seam-left"></span>
+          <span class="wall-seam wall-seam-right"></span>
+          <span class="wall-seam wall-seam-horizontal"></span>
+          <span class="rivet rivet-1"></span>
+          <span class="rivet rivet-2"></span>
+          <span class="rivet rivet-3"></span>
+          <span class="rivet rivet-4"></span>
+          <span class="rivet rivet-5"></span>
+          <span class="rivet rivet-6"></span>
+          <div class="conduit conduit-left"></div>
+          <div class="conduit conduit-right"></div>
+          <div class="alarm-light"></div>
+        </div>
+
+        <div class="floor" aria-hidden="true">
+          <span class="floor-seam floor-seam-1"></span>
+          <span class="floor-seam floor-seam-2"></span>
+          <span class="floor-seam floor-seam-3"></span>
+          <div class="hazard-stripes hazard-stripes-left"></div>
+          <div class="hazard-stripes hazard-stripes-right"></div>
+        </div>
+
+        <div id="porthole" class="porthole">
+          <div class="porthole-rim" aria-hidden="true">
+            <div class="porthole-glass">
+              <span class="star star-1"></span>
+              <span class="star star-2"></span>
+              <span class="star star-3"></span>
+              <span class="star star-4"></span>
+              <span class="star star-5"></span>
+              <span class="star star-6"></span>
+              <span class="star star-7"></span>
+              <span class="star star-8"></span>
+              <span class="planet"></span>
+              <span class="glass-reflection"></span>
+            </div>
+            <span class="bolt bolt-1"></span>
+            <span class="bolt bolt-2"></span>
+            <span class="bolt bolt-3"></span>
+            <span class="bolt bolt-4"></span>
+          </div>
+          <button class="hotspot" type="button" data-action="porthole" data-label="Look outside" aria-label="Look through the porthole"></button>
+        </div>
+
+        <div id="signalBox" class="signal-box" role="group" aria-label="Signal lamps">
+          <span class="signal-label">SIGNAL</span>
+          <div class="signal-lamps">
+            <span class="lamp" data-color="blue" role="img" aria-label="Blue signal lamp"><span class="lamp-core" aria-hidden="true"></span></span>
+            <span class="lamp" data-color="red" role="img" aria-label="Red signal lamp"><span class="lamp-core" aria-hidden="true"></span></span>
+            <span class="lamp" data-color="green" role="img" aria-label="Green signal lamp"><span class="lamp-core" aria-hidden="true"></span></span>
+          </div>
+          <span class="signal-caption">AUTO BEACON · REPEATING</span>
+          <span class="rivet rivet-top-left" aria-hidden="true"></span>
+          <span class="rivet rivet-bottom-right" aria-hidden="true"></span>
+        </div>
+
+        <div id="nameplate" class="nameplate">
+          <span class="plate-screw plate-screw-left" aria-hidden="true"></span>
+          <span class="nameplate-text">KESTREL POD SN 7391</span>
+          <span class="plate-screw plate-screw-right" aria-hidden="true"></span>
+          <button class="hotspot" type="button" data-action="nameplate" data-label="Read nameplate" aria-label="Read the pod nameplate"></button>
+        </div>
+
+        <div id="hangLamp" class="hanging-lamp" aria-hidden="true">
+          <span class="lamp-cord"></span>
+          <span class="lamp-shade"></span>
+          <span class="lamp-bulb"></span>
+          <span class="warm-glow"></span>
+        </div>
+
+        <div id="vent" class="vent">
+          <div class="vent-frame" aria-hidden="true">
+            <span class="vent-slat"></span>
+            <span class="vent-slat"></span>
+            <span class="vent-slat"></span>
+            <span class="vent-slat"></span>
+            <span class="vent-slat"></span>
+            <span class="rivet rivet-top-left"></span>
+            <span class="rivet rivet-bottom-right"></span>
+          </div>
+          <button class="hotspot" type="button" data-action="vent" data-label="Inspect vent" aria-label="Inspect the ventilation grille"></button>
+        </div>
+
+        <div id="drawerUnit" class="drawer-unit">
+          <div class="console-top" aria-hidden="true">
+            <div class="console-screen">
+              <span class="screen-line"></span>
+              <span class="screen-line"></span>
+              <span class="screen-line"></span>
+            </div>
+            <span class="console-switch"></span>
+            <span class="console-switch"></span>
+            <span class="console-switch"></span>
+          </div>
+          <div class="console-body" aria-hidden="true">
+            <span class="console-seam"></span>
+            <span class="rivet rivet-bottom-left"></span>
+            <span class="rivet rivet-bottom-right"></span>
+          </div>
+          <div id="drawerFace" class="drawer-face">
+            <span class="lock-label">A <span>KEYPAD</span></span>
+            <span id="drawerLight" class="status-light" role="img" aria-label="Drawer locked"></span>
+            <span class="drawer-handle" aria-hidden="true"></span>
+            <span class="keypad-mini" aria-hidden="true">
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+              <span></span><span></span><span></span>
+            </span>
+          </div>
+          <button class="hotspot" type="button" data-action="drawer" data-label="Open console drawer" aria-label="Inspect lock A, the console drawer keypad" aria-controls="keypadPanel"></button>
+        </div>
+
+        <div id="bunk" class="bunk">
+          <div class="bunk-frame" aria-hidden="true">
+            <span class="bunk-mattress"></span>
+            <span class="bunk-pillow"></span>
+            <span class="bunk-strap"></span>
+            <span class="bunk-leg bunk-leg-left"></span>
+            <span class="bunk-leg bunk-leg-right"></span>
+          </div>
+          <span class="bunk-label" aria-hidden="true">CREW REST</span>
+          <button class="hotspot" type="button" data-action="bunk" data-label="Search bunk" aria-label="Search the crew bunk"></button>
+        </div>
+
+        <div id="exitDoor" class="exit-door">
+          <div class="door-ring" aria-hidden="true">
+            <span class="bolt bolt-1"></span>
+            <span class="bolt bolt-2"></span>
+            <span class="bolt bolt-3"></span>
+            <span class="bolt bolt-4"></span>
+            <span class="bolt bolt-5"></span>
+            <span class="bolt bolt-6"></span>
+            <span class="bolt bolt-7"></span>
+            <span class="bolt bolt-8"></span>
+          </div>
+          <div class="door-opening" aria-hidden="true"></div>
+          <div class="door-leaf" aria-hidden="true">
+            <span class="door-seam"></span>
+            <span class="door-marking">EXIT</span>
+            <div id="doorWheel" class="door-wheel">
+              <span class="wheel-spoke wheel-spoke-1"></span>
+              <span class="wheel-spoke wheel-spoke-2"></span>
+              <span class="wheel-spoke wheel-spoke-3"></span>
+              <span class="wheel-hub"></span>
+            </div>
+          </div>
+          <span class="lock-label">C <span>WIRES</span></span>
+          <span id="doorLight" class="status-light" role="img" aria-label="Exit panel has no power"></span>
+          <button class="hotspot" type="button" data-action="door" data-label="Inspect exit hatch" aria-label="Inspect lock C, the exit hatch and fuse slot"></button>
+          <div id="fuseSlot" class="fuse-slot" role="img" aria-label="Empty fuse slot">
+            <span class="fuse-contact" aria-hidden="true"></span>
+            <span class="fuse-window" aria-hidden="true"></span>
+            <span class="fuse-contact" aria-hidden="true"></span>
+            <span class="fuse-label">FUSE</span>
+          </div>
+          <div id="wireBox" class="wire-box" role="group" aria-label="Exit wire terminals">
+            <span class="wire-box-label">SIGNAL INPUT</span>
+            <button class="wire" data-color="red" type="button" aria-label="Red wire terminal" disabled>
+              <span class="wire-lead" aria-hidden="true"></span>
+              <span class="wire-terminal" aria-hidden="true"></span>
+              <span class="wire-label">RED</span>
+            </button>
+            <button class="wire" data-color="green" type="button" aria-label="Green wire terminal" disabled>
+              <span class="wire-lead" aria-hidden="true"></span>
+              <span class="wire-terminal" aria-hidden="true"></span>
+              <span class="wire-label">GREEN</span>
+            </button>
+            <button class="wire" data-color="blue" type="button" aria-label="Blue wire terminal" disabled>
+              <span class="wire-lead" aria-hidden="true"></span>
+              <span class="wire-terminal" aria-hidden="true"></span>
+              <span class="wire-label">BLUE</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="floorHatch" class="floor-hatch">
+          <div class="hatch-rim" aria-hidden="true">
+            <span class="hatch-hinge hatch-hinge-left"></span>
+            <span class="hatch-hinge hatch-hinge-right"></span>
+            <span class="bolt bolt-1"></span>
+            <span class="bolt bolt-2"></span>
+            <span class="bolt bolt-3"></span>
+            <span class="bolt bolt-4"></span>
+          </div>
+          <div class="hatch-lid">
+            <span class="lock-label">B <span>DIAL</span></span>
+            <span id="hatchDialFace" class="hatch-dial-face" aria-hidden="true">
+              <span>0</span><span>0</span><span>0</span>
+            </span>
+            <span class="hatch-handle" aria-hidden="true"></span>
+          </div>
+          <button class="hotspot" type="button" data-action="hatch" data-label="Inspect floor hatch" aria-label="Inspect lock B, the floor hatch dials" aria-controls="dialPanel"></button>
+        </div>
+
+        <div class="room-vignette" aria-hidden="true"></div>
+        <div class="escape-light" aria-hidden="true"></div>
+      </section>
+
+      <section id="keypadPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="keypadTitle" hidden>
+        <button class="panel-close" type="button" data-close aria-label="Close keypad">×</button>
+        <p class="eyebrow">LOCK A · CONSOLE DRAWER</p>
+        <h2 id="keypadTitle">Access code</h2>
+        <p class="panel-description">Enter the four-digit identification code.</p>
+        <output id="keypadDisplay" class="keypad-display" aria-label="Entered code" aria-live="polite">____</output>
+        <div class="keypad-grid" role="group" aria-label="Numeric keypad">
+          <button class="key" type="button" data-key="1">1</button>
+          <button class="key" type="button" data-key="2">2</button>
+          <button class="key" type="button" data-key="3">3</button>
+          <button class="key" type="button" data-key="4">4</button>
+          <button class="key" type="button" data-key="5">5</button>
+          <button class="key" type="button" data-key="6">6</button>
+          <button class="key" type="button" data-key="7">7</button>
+          <button class="key" type="button" data-key="8">8</button>
+          <button class="key" type="button" data-key="9">9</button>
+          <button class="key key-clear" type="button" data-key="C" aria-label="Clear code">C</button>
+          <button class="key" type="button" data-key="0">0</button>
+          <button class="key key-submit" type="button" data-key="OK" aria-label="Submit code">OK</button>
+        </div>
+        <p class="panel-help">Type digits · <kbd>Backspace</kbd> erase · <kbd>Enter</kbd> submit · <kbd>Esc</kbd> close</p>
+      </section>
+
+      <section id="dialPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="dialTitle" hidden>
+        <button class="panel-close" type="button" data-close aria-label="Close floor hatch dials">×</button>
+        <p class="eyebrow">LOCK B · FLOOR HATCH</p>
+        <h2 id="dialTitle">Maintenance dials</h2>
+        <p class="panel-description">Set all three dials, then release the hatch.</p>
+        <div class="dial-bank" role="group" aria-label="Three combination dials">
+          <div class="dial" data-dial="0" role="group" aria-label="First dial">
+            <button class="dial-up" type="button" aria-label="Increase first dial">▲</button>
+            <output class="dial-num" aria-label="First dial value" aria-live="polite">0</output>
+            <button class="dial-down" type="button" aria-label="Decrease first dial">▼</button>
+          </div>
+          <div class="dial" data-dial="1" role="group" aria-label="Second dial">
+            <button class="dial-up" type="button" aria-label="Increase second dial">▲</button>
+            <output class="dial-num" aria-label="Second dial value" aria-live="polite">0</output>
+            <button class="dial-down" type="button" aria-label="Decrease second dial">▼</button>
+          </div>
+          <div class="dial" data-dial="2" role="group" aria-label="Third dial">
+            <button class="dial-up" type="button" aria-label="Increase third dial">▲</button>
+            <output class="dial-num" aria-label="Third dial value" aria-live="polite">0</output>
+            <button class="dial-down" type="button" aria-label="Decrease third dial">▼</button>
+          </div>
+        </div>
+        <button id="dialOpenBtn" class="primary-button" type="button">Release hatch</button>
+        <p class="panel-help"><kbd>←</kbd> <kbd>→</kbd> select · <kbd>↑</kbd> <kbd>↓</kbd> turn · <kbd>Enter</kbd> release · <kbd>Esc</kbd> close</p>
+      </section>
+
+      <section id="logPanel" class="panel" role="dialog" aria-modal="true" aria-labelledby="logTitle" hidden>
+        <button class="panel-close" type="button" data-close aria-label="Close log page">×</button>
+        <p class="eyebrow">RECOVERED · CREW LOG</p>
+        <h2 id="logTitle">One last instruction</h2>
+        <div class="log-paper">
+          <span class="paper-fold" aria-hidden="true"></span>
+          <p id="logText">Floor hatch dial: 4-1-8.
+
+If the exit panel goes dark, replace its fuse.
+The door remembers the signal order.</p>
+        </div>
+        <p class="panel-help">Select the Log Page in your inventory to read it again. <kbd>Esc</kbd> closes.</p>
+      </section>
+
+      <section id="winPanel" class="panel win-panel" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
+        <p class="eyebrow">KESTREL POD · EXIT RELEASED</p>
+        <h2 id="winTitle">You made it out.</h2>
+        <p class="win-description">The hatch opens into white light. Behind you, the beacon keeps calling.</p>
+        <p id="winStats">Time: 00:00 · Moves: 0</p>
+        <button id="winRestart" class="primary-button" type="button">Play again <kbd>R</kbd></button>
+      </section>
+
+      <div id="message" class="message-bar" role="status" aria-live="polite" aria-atomic="true">Your ears ring. Emergency power hums. Somewhere, a signal repeats.</div>
+
+      <footer id="inventory" aria-label="Inventory">
+        <span class="inventory-label">RECOVERED ITEMS</span>
+        <div class="inventory-slots">
+          <button id="slotLog" class="slot empty" type="button" aria-label="Log Page: not yet found" disabled>
+            <span class="slot-icon icon-log" aria-hidden="true"><span class="icon-paper"></span></span>
+            <span class="slot-name">Log Page</span>
+          </button>
+          <button id="slotShard" class="slot empty" type="button" aria-label="Keycard Shard: not yet found" disabled>
+            <span class="slot-icon icon-shard" aria-hidden="true"><span class="icon-card"></span></span>
+            <span class="slot-name">Keycard Shard</span>
+          </button>
+          <button id="slotFuse" class="slot empty" type="button" aria-label="Fuse: not yet found" disabled>
+            <span class="slot-icon icon-fuse" aria-hidden="true"><span class="icon-cartridge"></span></span>
+            <span class="slot-name">Fuse</span>
+          </button>
+        </div>
+        <p class="inventory-help">Explore with your mouse · <kbd>Esc</kbd> closes panels</p>
+      </footer>
+    </div>
+    <noscript>This escape room requires JavaScript. Enable JavaScript and reload to play.</noscript>
+  </main>
+</body>
+</html>

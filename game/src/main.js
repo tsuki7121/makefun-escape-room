@@ -1,0 +1,710 @@
+import {
+  CODES,
+  createState,
+  stageOf,
+  objectiveFor,
+  hintFor,
+  LOG_TEXT,
+  FLAVOR,
+} from './game-state.js';
+import { PodSound } from './sound.js';
+import {
+  pressKeypad,
+  turnDial,
+  tryDialCode,
+  pressWire,
+  canInsertFuse,
+  stageProgress,
+} from './locks.js';
+
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+const elements = {
+  room: $('#room'),
+  objective: $('#objective'),
+  timer: $('#timer'),
+  moves: $('#moves'),
+  chipA: $('#chipA'),
+  chipB: $('#chipB'),
+  chipC: $('#chipC'),
+  hintBtn: $('#hintBtn'),
+  soundBtn: $('#soundBtn'),
+  restartBtn: $('#restartBtn'),
+  message: $('#message'),
+  keypadPanel: $('#keypadPanel'),
+  keypadDisplay: $('#keypadDisplay'),
+  dialPanel: $('#dialPanel'),
+  dialOpenBtn: $('#dialOpenBtn'),
+  logPanel: $('#logPanel'),
+  logText: $('#logText'),
+  winPanel: $('#winPanel'),
+  winStats: $('#winStats'),
+  winRestart: $('#winRestart'),
+  drawerUnit: $('#drawerUnit'),
+  drawerFace: $('#drawerFace'),
+  drawerLight: $('#drawerLight'),
+  floorHatch: $('#floorHatch'),
+  hatchDialFace: $('#hatchDialFace'),
+  exitDoor: $('#exitDoor'),
+  doorLight: $('#doorLight'),
+  fuseSlot: $('#fuseSlot'),
+  wireBox: $('#wireBox'),
+  slotLog: $('#slotLog'),
+  slotShard: $('#slotShard'),
+  slotFuse: $('#slotFuse'),
+};
+
+const sound = new PodSound();
+let state = createState();
+let currentMessage = 'Your ears ring. Emergency power hums. Somewhere, a signal repeats.';
+let timerId = null;
+let signalTimeout = null;
+let signalStopped = false;
+let shotMode = new URLSearchParams(window.location.search).has('shot');
+let bunkSearched = false;
+
+function setMessage(message) {
+  currentMessage = message;
+  render();
+}
+
+function openPanel(panel) {
+  closePanels();
+  if (!panel) return;
+  panel.hidden = false;
+}
+
+function closePanels() {
+  $$('.panel').forEach((panel) => {
+    panel.hidden = true;
+  });
+}
+
+function formatTime(milliseconds) {
+  const totalSeconds = Math.max(0, Math.floor(milliseconds / 1000));
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+}
+
+function updateHintVisibility(now = Date.now()) {
+  const idleLongEnough = now - state.lastProgressAt >= 40000;
+  const shouldShow =
+    stateOfGame() !== 'escaped' &&
+    (idleLongEnough || state.wrongAttempts >= 3);
+
+  elements.hintBtn.hidden = !shouldShow;
+}
+
+function stateOfGame() {
+  return stageOf(state);
+}
+
+function render() {
+  const stage = stateOfGame();
+  const progress = stageProgress(state);
+
+  elements.objective.textContent = objectiveFor(stage);
+  elements.moves.textContent = String(state.moves);
+  elements.message.textContent = currentMessage;
+
+  for (const [element, solved] of [
+    [elements.chipA, progress.a],
+    [elements.chipB, progress.b],
+    [elements.chipC, progress.c],
+  ]) {
+    element.classList.toggle('solved', solved);
+    element.setAttribute(
+      'aria-label',
+      `Lock ${element.textContent}: ${solved ? 'solved' : 'unsolved'}`,
+    );
+  }
+
+  elements.drawerUnit.classList.toggle('open', state.drawerOpen);
+  elements.drawerUnit.classList.toggle('solved', state.drawerOpen);
+  elements.drawerFace.classList.toggle('open', state.drawerOpen);
+  elements.drawerFace.classList.toggle('solved', state.drawerOpen);
+  elements.drawerLight.classList.toggle('lit', state.drawerOpen);
+  elements.drawerLight.setAttribute(
+    'aria-label',
+    state.drawerOpen ? 'Drawer unlocked' : 'Drawer locked',
+  );
+
+  elements.floorHatch.classList.toggle('open', state.hatchOpen);
+  elements.floorHatch.classList.toggle('solved', state.hatchOpen);
+  elements.exitDoor.classList.toggle('open', state.doorOpen);
+  elements.exitDoor.classList.toggle('solved', state.doorOpen);
+  elements.exitDoor.classList.toggle('win-glow', state.doorOpen);
+  elements.room.classList.toggle('win-glow', state.doorOpen);
+  elements.doorLight.classList.toggle('lit', state.fuseInserted);
+  elements.doorLight.classList.toggle('solved', state.doorOpen);
+  elements.doorLight.setAttribute(
+    'aria-label',
+    state.fuseInserted ? 'Exit panel powered' : 'Exit panel has no power',
+  );
+
+  elements.fuseSlot.classList.toggle('filled', state.fuseInserted);
+  elements.fuseSlot.setAttribute(
+    'aria-label',
+    state.fuseInserted ? 'Fuse installed' : 'Empty fuse slot',
+  );
+
+  elements.slotLog.classList.toggle('filled', state.inventory.log);
+  elements.slotLog.classList.toggle('empty', !state.inventory.log);
+  elements.slotLog.disabled = !state.inventory.log;
+  elements.slotLog.setAttribute(
+    'aria-label',
+    `Log Page: ${state.inventory.log ? 'in inventory' : 'not yet found'}`,
+  );
+
+  elements.slotShard.classList.toggle('filled', state.inventory.shard);
+  elements.slotShard.classList.toggle('empty', !state.inventory.shard);
+  elements.slotShard.disabled = !state.inventory.shard;
+  elements.slotShard.setAttribute(
+    'aria-label',
+    `Keycard Shard: ${state.inventory.shard ? 'in inventory' : 'not yet found'}`,
+  );
+
+  elements.slotFuse.classList.toggle('filled', state.inventory.fuse);
+  elements.slotFuse.classList.toggle('empty', !state.inventory.fuse);
+  elements.slotFuse.disabled = !state.inventory.fuse;
+  elements.slotFuse.setAttribute(
+    'aria-label',
+    `Fuse: ${state.inventory.fuse ? (state.fuseInserted ? 'installed' : 'in inventory') : 'not yet found'}`,
+  );
+
+  const entryLength = state.keypadEntry.length;
+  elements.keypadDisplay.textContent =
+    state.keypadEntry + '•'.repeat(Math.max(0, 4 - entryLength)) || '____';
+
+  $$('.dial').forEach((dialElement, index) => {
+    const value = state.dials[index];
+    const output = dialElement.querySelector('.dial-num');
+    output.textContent = String(value);
+    output.setAttribute('aria-label', `Dial ${index + 1}: ${value}`);
+    dialElement.classList.toggle('selected', state.selectedDial === index);
+    dialElement.setAttribute(
+      'aria-label',
+      `Dial ${index + 1}${state.selectedDial === index ? ', selected' : ''}`,
+    );
+  });
+
+  const hatchDigits = elements.hatchDialFace.querySelectorAll('span');
+  hatchDigits.forEach((digit, index) => {
+    digit.textContent = String(state.dials[index]);
+  });
+
+  const wires = $$('.wire');
+  wires.forEach((wire) => {
+    const sequenceIndex = CODES.wireOrder
+      .slice(0, state.wireProgress)
+      .lastIndexOf(wire.dataset.color);
+    wire.classList.toggle('correct', sequenceIndex >= 0);
+    wire.classList.toggle('solved', state.doorOpen);
+    wire.disabled = !state.fuseInserted || state.doorOpen;
+    wire.setAttribute(
+      'aria-label',
+      `${wire.dataset.color} wire terminal${sequenceIndex >= 0 ? ', lit' : ''}`,
+    );
+  });
+
+  elements.logText.textContent = LOG_TEXT;
+  elements.soundBtn.textContent = state.muted ? 'Sound: off' : 'Sound: on';
+  elements.soundBtn.setAttribute('aria-pressed', String(state.muted));
+  elements.soundBtn.setAttribute(
+    'aria-label',
+    state.muted ? 'Turn sound on' : 'Mute sound',
+  );
+
+  updateHintVisibility();
+}
+
+function tickTimer() {
+  const now = Date.now();
+  const end = state.finishedAt ?? now;
+  elements.timer.textContent = formatTime(end - state.startedAt);
+  elements.timer.dateTime = `PT${Math.max(0, Math.floor((end - state.startedAt) / 1000))}S`;
+  updateHintVisibility(now);
+}
+
+function onHotspot(event) {
+  const action = event.currentTarget.dataset.action;
+
+  if (action === 'nameplate') {
+    const plate = $('#nameplate');
+    plate.classList.remove('clue-pulse');
+    void plate.offsetWidth;
+    plate.classList.add('clue-pulse');
+    setTimeout(() => plate.classList.remove('clue-pulse'), 900);
+    setMessage(FLAVOR.nameplate);
+    return;
+  }
+
+  if (action === 'drawer') {
+    if (state.drawerOpen) {
+      setMessage('The console drawer is open. Its recovered log is in your inventory.');
+      elements.logText.textContent = LOG_TEXT;
+      openPanel(elements.logPanel);
+    } else {
+      state.keypadEntry = '';
+      render();
+      openPanel(elements.keypadPanel);
+    }
+    return;
+  }
+
+  if (action === 'hatch') {
+    if (!state.drawerOpen) {
+      setMessage('The floor hatch control is locked. Open the console drawer first.');
+      return;
+    }
+    if (state.hatchOpen) {
+      setMessage('The floor hatch is open. A replacement fuse is in your inventory.');
+      return;
+    }
+    openPanel(elements.dialPanel);
+    return;
+  }
+
+  if (action === 'door') {
+    if (!state.fuseInserted && !canInsertFuse(state)) {
+      setMessage('The exit panel is dead. Its fuse slot is empty.');
+      sound.denied();
+      return;
+    }
+
+    if (canInsertFuse(state)) {
+      state.fuseInserted = true;
+      state.moves += 1;
+      state.stage = 'wires';
+      state.lastProgressAt = Date.now();
+      state.hintLevel = 0;
+      sound.pickup();
+      sound.clunk();
+      setMessage('The fuse seats with a clunk. The wire terminals wake up.');
+      render();
+      return;
+    }
+
+    setMessage('The panel is live. Repeat the wall beacon’s signal order on the wire terminals.');
+    return;
+  }
+
+  if (action === 'porthole') {
+    setMessage(FLAVOR.porthole);
+  } else if (action === 'bunk') {
+    if (!state.bunkSearched) {
+      state.bunkSearched = true;
+      setMessage(FLAVOR.bunk);
+    } else {
+      setMessage(FLAVOR.bunkSearched);
+    }
+  } else if (action === 'vent') {
+    setMessage(FLAVOR.vent);
+  }
+}
+
+function onKeypadKey(event) {
+  const result = pressKeypad(state, event.currentTarget.dataset.key);
+  render();
+
+  if (result.result === 'typing') {
+    sound.keyPress();
+  } else if (result.result === 'opened') {
+    sound.unlocked();
+    sound.pickup();
+    setMessage('The console drawer releases. You recover a Log Page and a Keycard Shard.');
+    setTimeout(() => {
+      if (state.drawerOpen) closePanels();
+      render();
+    }, 650);
+  } else if (result.result === 'denied') {
+    elements.keypadPanel.classList.remove('shake');
+    void elements.keypadPanel.offsetWidth;
+    elements.keypadPanel.classList.add('shake');
+    sound.denied();
+    setMessage('Access denied. The keypad clears.');
+  }
+}
+
+function onDialTurn(index, delta) {
+  const before = state.dials[index];
+  const value = turnDial(state, index, delta);
+  render();
+
+  if (value !== before) sound.dialClick();
+}
+
+function onWirePress(event) {
+  const color = event.currentTarget.dataset.color;
+  const result = pressWire(state, color);
+
+  if (result.result === 'ignored') return;
+
+  if (result.result === 'reset') {
+    sound.denied();
+    setMessage('Wrong signal. The sequence resets.');
+    render();
+    return;
+  }
+
+  sound.wireZap(color);
+
+  if (result.result === 'opened') {
+    render();
+    winGame();
+    return;
+  }
+
+  setMessage(`Signal accepted: ${color.toUpperCase()}. Continue the sequence.`);
+  render();
+}
+
+function winGame() {
+  state.doorOpen = true;
+  state.finishedAt = Date.now();
+  state.stage = 'escaped';
+  state.lastProgressAt = state.finishedAt;
+  render();
+  sound.doorOpen();
+
+  setTimeout(() => {
+    const elapsed = state.finishedAt - state.startedAt;
+    elements.winStats.textContent = `Time: ${formatTime(elapsed)} · Moves: ${state.moves}`;
+    openPanel(elements.winPanel);
+  }, 900);
+}
+
+function resetGame() {
+  const muted = state.muted;
+  state = createState();
+  state.muted = muted;
+  currentMessage = 'Your ears ring. Emergency power hums. Somewhere, a signal repeats.';
+  bunkSearched = false;
+  closePanels();
+
+  signalStopped = false;
+  if (signalTimeout !== null) {
+    clearTimeout(signalTimeout);
+    signalTimeout = null;
+  }
+
+  if (timerId !== null) clearInterval(timerId);
+  if (!shotMode) {
+    startSignalLoop();
+    timerId = setInterval(tickTimer, 500);
+  }
+
+  render();
+  tickTimer();
+}
+
+function applyShotState() {
+  const shot = new URLSearchParams(window.location.search).get('shot');
+  if (!['cover', 'drawer', 'dial', 'win'].includes(shot)) return false;
+
+  shotMode = true;
+  signalStopped = true;
+  state = createState();
+  closePanels();
+
+  if (shot === 'cover') {
+    currentMessage = 'Your ears ring. Emergency power hums. Somewhere, a signal repeats.';
+    $('.lamp[data-color="blue"]')?.classList.add('on');
+  }
+
+  if (shot === 'drawer') {
+    state.drawerOpen = true;
+    state.inventory.log = true;
+    state.inventory.shard = true;
+    state.stage = 'dial';
+    state.keypadEntry = '7391';
+    currentMessage = 'The console drawer is open. The recovered log waits in your inventory.';
+    openPanel(elements.keypadPanel);
+  }
+
+  if (shot === 'dial') {
+    state.drawerOpen = true;
+    state.inventory.log = true;
+    state.inventory.shard = true;
+    state.dials = [...CODES.dial];
+    state.selectedDial = 1;
+    state.stage = 'dial';
+    currentMessage = 'Set the floor hatch combination from the recovered log.';
+    openPanel(elements.dialPanel);
+  }
+
+  if (shot === 'win') {
+    state.drawerOpen = true;
+    state.hatchOpen = true;
+    state.fuseInserted = true;
+    state.doorOpen = true;
+    state.inventory.log = true;
+    state.inventory.shard = true;
+    state.inventory.fuse = true;
+    state.wireProgress = CODES.wireOrder.length;
+    state.stage = 'escaped';
+    state.finishedAt = state.startedAt + 187000;
+    state.moves = 18;
+    state.startedAt = state.finishedAt - 187000;
+    currentMessage = 'The exit hatch opens into white light.';
+    elements.winStats.textContent = 'Time: 03:07 · Moves: 18';
+    openPanel(elements.winPanel);
+  }
+
+  render();
+  tickTimer();
+  return true;
+}
+
+function startSignalLoop() {
+  const colors = CODES.wireOrder;
+  let index = 0;
+
+  const step = () => {
+    if (signalStopped || shotMode) return;
+
+    $$('.lamp').forEach((lamp) => lamp.classList.remove('on'));
+    const lamp = $(`.lamp[data-color="${colors[index]}"]`);
+    lamp?.classList.add('on');
+
+    signalTimeout = setTimeout(() => {
+      lamp?.classList.remove('on');
+      index += 1;
+
+      const endOfCycle = index >= colors.length;
+      if (endOfCycle) index = 0;
+
+      signalTimeout = setTimeout(step, endOfCycle ? 850 : 250);
+    }, 650);
+  };
+
+  step();
+}
+
+function handleKeydown(event) {
+  sound.ensure();
+
+  if (event.key === 'Escape') {
+    closePanels();
+    return;
+  }
+
+  if (!elements.keypadPanel.hidden) {
+    if (/^[0-9]$/.test(event.key)) {
+      event.preventDefault();
+      const result = pressKeypad(state, event.key);
+      render();
+      if (result.result === 'typing') sound.keyPress();
+      return;
+    }
+
+    if (event.key === 'Backspace') {
+      event.preventDefault();
+      const result = pressKeypad(state, 'Backspace');
+      render();
+      if (result.result === 'typing') sound.keyPress();
+      return;
+    }
+
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submitKeypad();
+    }
+    return;
+  }
+
+  if (!elements.dialPanel.hidden) {
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault();
+      const step = event.key === 'ArrowLeft' ? -1 : 1;
+      state.selectedDial = (state.selectedDial + step + 3) % 3;
+      render();
+    } else if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      onDialTurn(state.selectedDial, event.key === 'ArrowUp' ? 1 : -1);
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      tryOpenDial();
+    }
+    return;
+  }
+
+  if (event.key.toLowerCase() === 'h' && !elements.hintBtn.hidden) {
+    showHint();
+  }
+
+  if (event.key.toLowerCase() === 'r' && stateOfGame() === 'escaped') {
+    resetGame();
+  }
+}
+
+function submitKeypad() {
+  const result = pressKeypad(state, 'OK');
+  render();
+
+  if (result.result === 'opened') {
+    sound.unlocked();
+    sound.pickup();
+    setMessage('The console drawer releases. You recover a Log Page and a Keycard Shard.');
+    setTimeout(() => {
+      closePanels();
+      render();
+    }, 650);
+  } else if (result.result === 'denied') {
+    elements.keypadPanel.classList.remove('shake');
+    void elements.keypadPanel.offsetWidth;
+    elements.keypadPanel.classList.add('shake');
+    sound.denied();
+    setMessage('Access denied. The keypad clears.');
+  }
+}
+
+function tryOpenDial() {
+  const opened = tryDialCode(state);
+
+  if (opened) {
+    sound.clunk();
+    sound.pickup();
+    setMessage('The floor hatch releases. A spare fuse is inside.');
+    render();
+    setTimeout(() => {
+      closePanels();
+      render();
+    }, 550);
+    return;
+  }
+
+  elements.dialPanel.classList.remove('shake');
+  void elements.dialPanel.offsetWidth;
+  elements.dialPanel.classList.add('shake');
+  sound.denied();
+  setMessage('The hatch stays sealed. The dials click back into place.');
+  render();
+}
+
+function showHint() {
+  if (elements.hintBtn.hidden || stateOfGame() === 'escaped') return;
+
+  setMessage(hintFor(state));
+  state.hintLevel += 1;
+}
+
+$$('.hotspot').forEach((hotspot) => {
+  hotspot.addEventListener('click', (event) => {
+    sound.ensure();
+    onHotspot(event);
+  });
+});
+
+$$('.key').forEach((key) => {
+  key.addEventListener('click', () => {
+    sound.ensure();
+    if (key.dataset.key === 'OK') {
+      submitKeypad();
+    } else {
+      onKeypadKey({ currentTarget: key });
+    }
+  });
+});
+
+$$('.dial-up').forEach((button) => {
+  button.addEventListener('click', () => {
+    sound.ensure();
+    const dial = button.closest('.dial');
+    onDialTurn(Number(dial.dataset.dial), 1);
+  });
+});
+
+$$('.dial-down').forEach((button) => {
+  button.addEventListener('click', () => {
+    sound.ensure();
+    const dial = button.closest('.dial');
+    onDialTurn(Number(dial.dataset.dial), -1);
+  });
+});
+
+$$('.dial-num').forEach((number) => {
+  number.addEventListener('click', () => {
+    sound.ensure();
+    onDialTurn(Number(number.closest('.dial').dataset.dial), 1);
+  });
+});
+
+$$('.dial').forEach((dial) => {
+  dial.addEventListener(
+    'wheel',
+    (event) => {
+      if (elements.dialPanel.hidden) return;
+      event.preventDefault();
+      sound.ensure();
+      onDialTurn(
+        Number(dial.dataset.dial),
+        event.deltaY < 0 ? 1 : -1,
+      );
+    },
+    { passive: false },
+  );
+});
+
+$$('.wire').forEach((wire) => {
+  wire.addEventListener('click', onWirePress);
+});
+
+$$('[data-close]').forEach((button) => {
+  button.addEventListener('click', closePanels);
+});
+
+elements.dialOpenBtn.addEventListener('click', () => {
+  sound.ensure();
+  tryOpenDial();
+});
+
+elements.slotLog.addEventListener('click', () => {
+  if (!state.inventory.log) return;
+  elements.logText.textContent = LOG_TEXT;
+  openPanel(elements.logPanel);
+});
+
+elements.slotShard.addEventListener('click', () => {
+  if (state.inventory.shard) {
+    setMessage('A broken Keycard Shard. Its etched edge catches the lamp light.');
+  }
+});
+
+elements.slotFuse.addEventListener('click', () => {
+  if (state.inventory.fuse && !state.fuseInserted) {
+    setMessage('A replacement fuse. It should fit the empty slot on the exit panel.');
+  } else if (state.fuseInserted) {
+    setMessage('The fuse is installed in the exit panel.');
+  }
+});
+
+elements.hintBtn.addEventListener('click', showHint);
+elements.restartBtn.addEventListener('click', resetGame);
+elements.winRestart.addEventListener('click', resetGame);
+
+elements.soundBtn.addEventListener('click', () => {
+  sound.ensure();
+  state.muted = sound.toggleMute();
+  render();
+});
+
+elements.dialOpenBtn.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.preventDefault();
+    tryOpenDial();
+  }
+});
+
+window.addEventListener('keydown', handleKeydown);
+window.addEventListener('pointerdown', () => sound.ensure(), { once: true });
+
+render();
+
+if (!applyShotState()) {
+  startSignalLoop();
+  timerId = setInterval(tickTimer, 500);
+  tickTimer();
+}
