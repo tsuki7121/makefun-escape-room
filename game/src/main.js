@@ -73,6 +73,19 @@ let signalTimeout = null;
 let signalStopped = false;
 let shotMode = new URLSearchParams(window.location.search).has('shot');
 let bunkSearched = false;
+let crewPhotoFound = false;
+const INSPECT = {
+  bunk: ['INSPECT · CREW BUNK', 'A photo by the sea', 'Beneath the straps: a faded photo of someone waiting beside a sea you cannot remember. You take it. Whatever else this pod took, it does not get this.'],
+  vent: ['INSPECT · VENT', 'Something still breathes', 'Warm air brushes your fingers. The grille is bolted tight, but the pod is still cycling air — you have time, not forever.'],
+  porthole: ['INSPECT · PORTHOLE', 'A ringed giant', 'Cold stars beyond scratched glass. The pod has stopped tumbling. Five bright stars hold a shape you almost recognise.'],
+};
+function openInspect(kind) {
+  const [eyebrow, title, text] = INSPECT[kind];
+  $('#inspectEyebrow').textContent = eyebrow;
+  $('#inspectTitle').textContent = title;
+  $('#inspectText').textContent = text;
+  openPanel($('#inspectPanel'));
+}
 let shotObjective = null;
 const lockFails = { keypad: 0, dial: 0, stars: 0, wires: 0 };
 const FAIL_HINTS = {
@@ -143,7 +156,22 @@ function render() {
   const stage = stateOfGame();
   const progress = stageProgress(state);
 
-  elements.objective.textContent = shotObjective || objectiveFor(stage);
+  const locksDone = [progress.a, progress.b, progress.c, progress.d].filter(Boolean).length;
+  elements.objective.textContent = `${shotObjective || objectiveFor(stage)} · LOCKS ${locksDone}/4`;
+  const missionCount = $('#missionCount'); if (missionCount) missionCount.textContent = `LOCKS ${locksDone}/4`;
+  [['#missionA', progress.a], ['#missionB', progress.b], ['#missionC', progress.c], ['#missionD', progress.d]].forEach(([sel, done], i) => {
+    const li = $(sel); if (!li) return;
+    li.classList.toggle('done', done);
+    li.classList.toggle('current', !done && locksDone === i);
+    const mark = li.querySelector('i'); if (mark) mark.textContent = done ? '✓' : '○';
+  });
+  const slotPhoto = $('#slotPhoto');
+  if (slotPhoto) {
+    slotPhoto.classList.toggle('filled', crewPhotoFound);
+    slotPhoto.classList.toggle('empty', !crewPhotoFound);
+    slotPhoto.disabled = !crewPhotoFound;
+    slotPhoto.setAttribute('aria-label', `Crew Photo: ${crewPhotoFound ? 'in inventory' : 'not yet found'}`);
+  }
   renderJournal();
   elements.moves.textContent = String(state.moves);
   elements.message.textContent = currentMessage;
@@ -370,12 +398,17 @@ function onHotspot(event) {
   } else if (action === 'bunk') {
     if (!state.bunkSearched) {
       state.bunkSearched = true;
-      setMessage(FLAVOR.bunk);
+      crewPhotoFound = true;
+      sound.pickup();
+      setMessage('Beneath the straps: a faded crew photo. You pocket it — a reason to get home.');
     } else {
       setMessage(FLAVOR.bunkSearched);
     }
+    openInspect('bunk');
+    render();
   } else if (action === 'vent') {
     setMessage(FLAVOR.vent);
+    openInspect('vent');
   }
 }
 
@@ -441,7 +474,8 @@ function onWirePress(event) {
 function winGame() {
   state.doorOpen = true;
   state.finishedAt = Date.now();
-  state.stage = 'escaped';
+  crewPhotoFound = true;
+    state.stage = 'escaped';
   state.lastProgressAt = state.finishedAt;
   render();
   sound.doorOpen();
@@ -451,7 +485,7 @@ function winGame() {
     const score = elapsed / 1000 + state.moves * 2 + state.wrongAttempts * 15 + state.hintLevel * 10;
     const rank = score < 240 ? 'S' : score < 420 ? 'A' : score < 720 ? 'B' : 'C';
     const rankEl = $('#winRank'); if (rankEl) rankEl.textContent = `ESCAPE RANK · ${rank}`;
-    elements.winStats.textContent = `Time: ${formatTime(elapsed)} · Moves: ${state.moves} · Locks 4/4`;
+    elements.winStats.textContent = `Time: ${formatTime(elapsed)} · Moves: ${state.moves} · Wrong tries: ${state.wrongAttempts} · Locks 4/4${crewPhotoFound ? ' · Crew photo saved' : ''}`;
     openPanel(elements.winPanel);
   }, 900);
 }
@@ -462,6 +496,8 @@ function resetGame() {
   state.muted = muted;
   currentMessage = 'Your ears ring. Emergency power hums. Somewhere, a signal repeats.';
   bunkSearched = false;
+  crewPhotoFound = false;
+  shotObjective = null;
   elements.titleScreen.hidden = true;
   closePanels();
 
@@ -505,6 +541,7 @@ function applyShotState() {
     state.drawerOpen = true;
     state.inventory.log = true;
     state.inventory.shard = true;
+    crewPhotoFound = true;
     state.stage = 'dial';
     state.keypadEntry = '7391';
     shotObjective = 'Lock A solved — the recovered log points to the floor hatch (Lock B).';
@@ -529,7 +566,7 @@ function applyShotState() {
     state.drawerOpen = true; state.hatchOpen = true;
     state.inventory.log = true; state.inventory.shard = true;
     state.inventory.fuse = true; state.inventory.chart = true;
-    state.starProgress = 3; state.stage = 'stars';
+    state.starProgress = 3; state.stage = 'stars'; crewPhotoFound = true;
     currentMessage = 'Vega, Rigel, Antares — the constellation is taking shape.';
     openPanel(elements.starPanel);
   }
@@ -546,12 +583,13 @@ function applyShotState() {
     state.starsDone = true;
     state.starProgress = 5;
     state.wireProgress = CODES.wireOrder.length;
+    crewPhotoFound = true;
     state.stage = 'escaped';
     state.finishedAt = state.startedAt + 187000;
     state.moves = 18;
     state.startedAt = state.finishedAt - 187000;
     currentMessage = 'The exit hatch opens into white light.';
-    elements.winStats.textContent = 'Time: 03:07 · Moves: 18 · Locks 4/4';
+    elements.winStats.textContent = 'Time: 03:07 · Moves: 18 · Wrong tries: 0 · Locks 4/4 · Crew photo saved';
     const r = $('#winRank'); if (r) r.textContent = 'ESCAPE RANK · S';
     openPanel(elements.winPanel);
   }
@@ -585,6 +623,8 @@ function startSignalLoop() {
 
   step();
 }
+
+$('#slotPhoto')?.addEventListener('click', () => { if (crewPhotoFound) openInspect('bunk'); });
 
 function handleKeydown(event) {
   sound.ensure();

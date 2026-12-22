@@ -50,3 +50,7 @@ For staged screenshots, add one of these query strings to `game/index.html`:
 - Failure hints: two wrong attempts on a lock surface a specific in-panel hint.
 - Emergency power drains over time and surges back each time a lock is solved.
 - Win screen traces the aligned constellation and the answered beacon waveform.
+
+- Mission checklist: a live A-D tracker in the room marks the current lock and checks off each solved lock (LOCKS n/4 in the objective too).
+- Inspectable room: bunk and vent open inspection cards; searching the bunk recovers the Crew Photo collectible, kept in inventory and remembered in the rescue epilogue.
+- Rescue epilogue: the win screen closes the story and reports time, moves, wrong tries and whether the crew photo was saved.

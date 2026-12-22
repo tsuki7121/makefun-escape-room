@@ -244,6 +244,16 @@
           <button class="hotspot" type="button" data-action="hatch" data-label="Inspect floor hatch" aria-label="Inspect lock B, the floor hatch dials" aria-controls="dialPanel"></button>
         </div>
 
+        <aside id="missionChecklist" class="mission-checklist" aria-label="Mission checklist">
+          <p class="mission-title">MISSION <span id="missionCount">LOCKS 0/4</span></p>
+          <ul>
+            <li id="missionA"><i>○</i><b>A</b> KEYPAD · nameplate</li>
+            <li id="missionB"><i>○</i><b>B</b> DIALS · crew log</li>
+            <li id="missionC"><i>○</i><b>C</b> STARS · way home</li>
+            <li id="missionD"><i>○</i><b>D</b> WIRES · beacon</li>
+          </ul>
+        </aside>
+
         <div class="dust" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
         <div class="room-vignette" aria-hidden="true"></div>
         <div class="escape-light" aria-hidden="true"></div>
@@ -256,7 +266,7 @@
           <p class="title-sub">You wake alone in a crashed escape pod, orbiting a ringed giant.<br>Read the room. Recover the log. Align the stars. Open the airlock.</p>
           <div class="title-locks"><span>A · KEYPAD</span><span>B · DIALS</span><span>C · STAR CHART</span><span>D · SIGNAL WIRES</span></div>
           <button id="beginBtn" class="begin-button" type="button">BEGIN ESCAPE</button>
-          <p class="title-features">CLUE JOURNAL · FAILURE HINTS · DRAINING POWER · S-RANK TIMER</p>
+          <p class="title-features">MISSION CHECKLIST · CLUE JOURNAL · CREW PHOTO · RESCUE EPILOGUE</p>
           <p class="title-help">Mouse + keyboard · Hints with <kbd>H</kbd> · Sound on recommended</p>
         </div>
       </div>
@@ -346,10 +356,19 @@ The door remembers the signal order.</p>
         <p class="panel-help">Clue journal — every recovered clue, kept. Select the Log Page anytime. <kbd>Esc</kbd> closes.</p>
       </section>
 
+      <section id="inspectPanel" class="panel inspect-panel" role="dialog" aria-modal="true" aria-labelledby="inspectTitle" hidden>
+        <button class="panel-close" type="button" data-close aria-label="Close inspection">×</button>
+        <p class="eyebrow" id="inspectEyebrow">INSPECT</p>
+        <h2 id="inspectTitle">Crew bunk</h2>
+        <p class="panel-description" id="inspectText"></p>
+        <p class="panel-help"><kbd>Esc</kbd> closes</p>
+      </section>
+
       <section id="winPanel" class="panel win-panel" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
         <p class="eyebrow">KESTREL POD · EXIT RELEASED</p>
         <h2 id="winTitle">You made it out.</h2>
         <p class="win-description">The hatch opens into white light. Behind you, the beacon keeps calling.</p>
+        <p class="win-epilogue">Rescue answers on the beacon frequency you restored. As the pod falls away below, the crew photo in your pocket finally has somewhere to go home to.</p>
         <p id="winRank" class="win-rank">RANK S</p>
         <p id="winStats">Time: 00:00 · Moves: 0</p>
         <svg class="win-graphic" viewBox="0 0 320 64" aria-hidden="true"><polyline class="win-constellation" points="18,46 78,16 140,40 205,10 262,30"/><circle cx="18" cy="46" r="4"/><circle cx="78" cy="16" r="4"/><circle cx="140" cy="40" r="4"/><circle cx="205" cy="10" r="4"/><circle cx="262" cy="30" r="5"/><polyline class="win-wave" points="270,52 282,52 288,40 294,58 300,52 314,52"/></svg>
@@ -379,6 +398,10 @@ The door remembers the signal order.</p>
           <button id="slotChart" class="slot empty" type="button" aria-label="Star Chart: not yet found" disabled>
             <span class="slot-icon icon-chart" aria-hidden="true"><span class="icon-star">✦</span></span>
             <span class="slot-name">Star Chart</span>
+          </button>
+          <button id="slotPhoto" class="slot empty" type="button" aria-label="Crew Photo: not yet found" disabled>
+            <span class="slot-icon icon-photo" aria-hidden="true"><span class="icon-star">▣</span></span>
+            <span class="slot-name">Crew Photo</span>
           </button>
           <button id="slotFuse" class="slot empty" type="button" aria-label="Fuse: not yet found" disabled>
             <span class="slot-icon icon-fuse" aria-hidden="true"><span class="icon-cartridge"></span></span>

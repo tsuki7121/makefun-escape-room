@@ -181,4 +181,4 @@ function refusalReport(dir: string, root: 'game' | 'app', caps: DossierCaps, err
   ].join('\n');
 }
 
-// CLUE JOURNAL: recovered clues persist in the log panel; failure hints after two wrong attempts per lock; emergency power drains and refills per solved lock.
+// MISSION CHECKLIST / CLUE JOURNAL: recovered clues persist in the log panel; failure hints after two wrong attempts per lock; emergency power drains and refills per solved lock.

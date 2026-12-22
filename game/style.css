@@ -1903,3 +1903,24 @@ body[data-shot] .dust span{animation:none;opacity:.75}
 .win-wave{fill:none;stroke:#5ee7ff;stroke-width:2.5;stroke-linejoin:round}
 .win-graphic-caption{margin:0;color:#8fd8ff;letter-spacing:.22em;font-size:10px}
 .title-features{margin:14px 0 4px;color:#9fd8f2;letter-spacing:.18em;font-size:11px}
+
+/* v6: mission checklist, inspect card, epilogue, living room light */
+.mission-checklist{position:absolute;z-index:6;left:14px;bottom:12px;width:218px;padding:10px 12px;border:1px solid rgba(127,212,255,.35);border-radius:12px;background:rgba(8,16,26,.78);backdrop-filter:blur(3px);box-shadow:0 8px 24px rgba(0,0,0,.45);color:#cfe6f5}
+.mission-title{margin:0 0 7px;font-size:11px;letter-spacing:.22em;color:#8fd8ff;display:flex;justify-content:space-between}
+.mission-title span{color:#ffd98a;letter-spacing:.08em}
+.mission-checklist ul{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:12px}
+.mission-checklist li{display:flex;gap:7px;align-items:baseline;padding:4px 7px;border-radius:7px;color:#9fb6c6}
+.mission-checklist li i{font-style:normal;width:14px;text-align:center}
+.mission-checklist li b{color:#7fd4ff}
+.mission-checklist li.current{background:rgba(255,196,86,.14);color:#ffe9b8;outline:1px solid rgba(255,196,86,.4)}
+.mission-checklist li.done{color:#b9f4c9}
+.mission-checklist li.done i{color:#5ee787}
+.inspect-panel{max-width:380px}
+.win-epilogue{margin:4px auto 0;max-width:520px;color:#cfe6f5;font-size:14px;line-height:1.55}
+.icon-photo .icon-star{color:#ffd98a}
+@keyframes beaconPulse{0%,100%{opacity:.72}50%{opacity:1}}
+.signal-box .lamp.on .lamp-core{animation:beaconPulse 1.6s ease-in-out infinite}
+@keyframes starTwinkle{0%,100%{opacity:.65}50%{opacity:1}}
+.porthole-glass .star{animation:starTwinkle 2.8s ease-in-out infinite}
+.porthole-glass .star-3{animation-delay:.7s}.porthole-glass .star-5{animation-delay:1.3s}.porthole-glass .star-7{animation-delay:1.9s}
+@media (max-width:760px){.mission-checklist{display:none}}
