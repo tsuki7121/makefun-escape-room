@@ -2066,3 +2066,14 @@ body[data-shot="pano"] .signal-box{background:transparent!important;border:none!
 body[data-shot="pano"] .signal-box .rivet{display:none}
 /* v16 loop2: pano is cover - one dominant room, no dashboard */
 body[data-shot="pano"] .hud-stats,body[data-shot="pano"] .lock-chips,body[data-shot="pano"] .power-readout,body[data-shot="pano"] .mission-checklist,body[data-shot="pano"] .message-bar,body[data-shot="pano"] .hud-controls{display:none}
+
+/* v17 cover fix (Codex Sol spec, Tsuki 17:44): no subtitle, big title, dim badges/nameplate, beacon brightest */
+body[data-shot="pano"] #objective{display:none}
+body[data-shot="pano"] .hud-heading h1{font-size:72px;letter-spacing:.02em;line-height:.95;text-shadow:0 4px 24px #000}
+body[data-shot="pano"] .hotspot::after{font-size:11px;padding:3px 9px;opacity:.72;box-shadow:0 0 6px #ffb86b33}
+body[data-shot="pano"] .hotspot::before{width:14px;height:14px;margin:-7px;box-shadow:0 0 12px 4px #ffb86b55}
+body[data-shot="pano"] .hotspot[data-action="door"]::after{font-size:13px;opacity:1;color:#eaf8ff;border-color:var(--cold);box-shadow:0 0 18px #4ce0ff99,0 0 34px #4ce0ff55}
+body[data-shot="pano"] .nameplate{opacity:.55;box-shadow:none;outline:none;filter:saturate(.6)}
+body[data-shot="pano"] .signal-lamps{transform:scale(1.5);transform-origin:center}
+body[data-shot="pano"] .lamp,body[data-shot="pano"] .lamp-core{opacity:1;filter:brightness(1.6)}
+body[data-shot="pano"] .lamp-core{box-shadow:0 0 12px currentColor,0 0 28px currentColor}
