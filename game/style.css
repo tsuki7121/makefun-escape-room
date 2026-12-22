@@ -7,7 +7,12 @@
   --panel-edge: #344150;
   --floor: #1a1f2b;
   --floor-light: #2a303c;
-  --cyan: #4ce0ff;
+  --base: #0a0f16;        /* three-color system: dark base */
+  --warm: #ffb86b;        /* warm amber light */
+  --cold: #4ce0ff;        /* cold cyan accent */
+  --ok: #5cff9d;          /* solved / success only */
+  --alarm: #ff5d68;       /* alarm only */
+  --cyan: var(--cold);
   --cyan-dim: #26798d;
   --green: #5cff9d;
   --gold: #ffd76b;
@@ -2006,3 +2011,31 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid #ffd76b;outline-
 
 .cover-objective{font-size:24px;font-weight:800;max-width:440px;margin:10px auto 4px;color:#ffd98a;text-shadow:0 2px 12px rgba(0,0,0,.7)}
 .escape-result{font-size:32px;font-weight:900}
+
+/* ===== v13: three-color system (dark base + warm amber + cold cyan) ===== */
+#hud{border-bottom:1px solid color-mix(in srgb,var(--warm) 38%,transparent)}
+.eyebrow{color:var(--cold)}
+.cover-objective{color:var(--warm);text-shadow:0 0 22px #ffb86b66}
+.begin-button{background:linear-gradient(180deg,#9beaff,var(--cold));box-shadow:0 0 34px #4ce0ff55}
+.continue-button{display:block;margin:10px auto 0;padding:10px 26px;border-radius:999px;border:1px solid var(--warm);background:rgba(20,14,6,.72);color:var(--warm);font-weight:800;letter-spacing:.14em;cursor:pointer}
+.continue-button:hover{background:rgba(60,38,10,.85)}
+.panel{border-color:color-mix(in srgb,var(--cold) 34%,transparent)}
+/* unified feedback language */
+.panel.fb-success,.wire-box.fb-success{border-color:var(--ok)!important;box-shadow:0 0 0 1px var(--ok),0 0 42px #5cff9d55!important}
+.panel.fb-fail,.wire-box.fb-fail{border-color:var(--alarm)!important;box-shadow:0 0 0 1px var(--alarm),0 0 42px #ff5d6855!important}
+body[data-feedback="hint"] #message{outline:1px solid var(--cold);outline-offset:2px}
+body[data-feedback="success"] #message{outline:1px solid var(--ok);outline-offset:2px}
+body[data-feedback="fail"] #message{outline:1px solid var(--alarm);outline-offset:2px}
+/* panorama shot: three locks labelled in one frame, thumbnail-readable */
+body[data-shot="pano"] .hotspot::after{font-size:14px;padding:5px 14px;border-color:var(--warm);color:#fff3df;background:rgba(24,14,4,.86);box-shadow:0 0 18px #ffb86b55}
+body[data-shot="pano"] .hotspot[data-action="drawer"]::after{content:'A · KEYPAD'}
+body[data-shot="pano"] .hotspot[data-action="hatch"]::after{content:'B · DIALS'}
+body[data-shot="pano"] .hotspot[data-action="porthole"]::after{content:'C · STAR CHART'}
+body[data-shot="pano"] .hotspot[data-action="door"]::after{content:'D · BEACON';font-size:11px;border-color:var(--cold);color:#dff6ff;background:rgba(4,16,24,.82)}
+body[data-shot="pano"] .hotspot[data-action="vent"]::after,
+body[data-shot="pano"] .hotspot[data-action="bunk"]::after,
+body[data-shot="pano"] .hotspot[data-action="nameplate"]::after{display:none}
+body[data-shot="pano"] .hotspot::before{width:22px;height:22px;margin:-11px;box-shadow:0 0 26px 10px #ffb86b88;background:radial-gradient(circle,#fff 0 22%,var(--warm) 36%,transparent 72%)}
+body[data-shot="pano"] #objective{color:var(--warm);font-weight:800}
+body[data-shot="pano"] .nameplate{box-shadow:0 0 26px #ffb86baa;outline:1px solid var(--warm)}
+body[data-shot="pano"] .hotspot[data-action="hatch"]::after{transform:translate(-50%,-22px)}

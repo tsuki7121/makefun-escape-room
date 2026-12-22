@@ -182,3 +182,7 @@ function refusalReport(dir: string, root: 'game' | 'app', caps: DossierCaps, err
 }
 
 // MISSION CHECKLIST / CLUE JOURNAL: recovered clues persist in the log panel; failure hints after two wrong attempts per lock; emergency power drains and refills per solved lock.
+// V13 OVERHAUL: three-color system (dark base + warm amber + cold cyan; green=solved, red=alarm);
+// screenshot 1 is an in-room panorama with locks A/B/C labelled in one frame, then dials, stars, escaped;
+// unified feedback() for success/fail/hint across all locks; in-progress run autosaves to localStorage
+// with Continue on the title screen (cleared on win/restart, shot modes never touch the save).

@@ -32,7 +32,7 @@ The beacon finale (D) is not a fourth lock: fit the recovered fuse into the exit
 - `game/src/locks.js` — keypad, dial, wire, and lock logic
 - `game/src/main.js` — interface wiring and game flow
 
-Single-room crashed-pod escape: three locks (keypad, dials, star sequence), then restore the beacon in the wire finale. Journal clues support each puzzle; four deterministic `?shot=` states show cover, dials, stars, and the escape result.
+Single-room crashed-pod escape: three locks (keypad, dials, star sequence), then restore the beacon in the wire finale. Journal clues support each puzzle; four deterministic `?shot=` states show the three-lock panorama, dials, stars, and the escape result.
 
 ## Offline play and screenshots
 
@@ -40,7 +40,8 @@ The game uses no external fonts, libraries, or network requests; the painted pod
 
 For staged screenshots, add one of these query strings to `game/index.html`:
 
-- `?shot=cover`
+- `?shot=pano` — whole room, locks A/B/C labelled in one frame (screenshot 1, the cover)
+- `?shot=cover` — title screen
 - `?shot=drawer`
 - `?shot=dial`
 - `?shot=stars`
@@ -66,3 +67,13 @@ For staged screenshots, add one of these query strings to `game/index.html`:
 - Worn keys + entry dots: the four code keys are scuffed and fingerprint-sheened, with a dot readout tracking entry progress.
 - Star chart grid: the chart sits on a coordinate grid over nebula washes, counts n/5 ALIGNED, and rings the next star in sequence.
 - Epilogue variants: the rescue ending changes if the crew photo was left behind, and a flawless run earns its own commendation line.
+
+## Architecture
+
+- `game/src/game-state.js` — codes, clue text, objectives, hints, state factory (pure data/logic).
+- `game/src/locks.js` — pure lock rules (keypad, dials, stars, wires); no DOM, unit-testable.
+- `game/src/main.js` — rendering, input, staged `?shot=` states, unified feedback, persistence.
+- `game/src/sound.js` — WebAudio synth cues, no audio assets.
+- Three-color art direction: dark base + warm amber light + cold cyan accent; green means solved, red means alarm.
+- Unified feedback: every lock answers through one `feedback()` path — success glows warm-to-green, failure shakes with an alarm edge, hints get a cold outline.
+- Persistence: an in-progress run (stage, inventory, locks, moves, elapsed) autosaves to `localStorage`; the title screen offers Continue, and winning/restarting clears the save. Best escape time/rank persists separately.

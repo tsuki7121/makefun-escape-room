@@ -97,6 +97,64 @@ function showBestRun() {
   el.hidden = !best;
   if (best) el.textContent = `BEST ESCAPE ${formatTime(best.ms)} · RANK ${best.rank} — BEAT IT`;
 }
+// ===== Unified feedback: one language for every lock =====
+// success = warm glow settling to green · fail = shake + alarm edge · hint = cold outline.
+let feedbackTimer = null;
+function feedback(kind, panel, message) {
+  document.body.dataset.feedback = kind;
+  if (panel) {
+    panel.classList.remove('fb-success', 'fb-fail', 'fb-hint', 'shake');
+    void panel.offsetWidth;
+    panel.classList.add(`fb-${kind}`);
+    if (kind === 'fail') panel.classList.add('shake');
+  }
+  if (feedbackTimer) clearTimeout(feedbackTimer);
+  feedbackTimer = setTimeout(() => {
+    document.body.dataset.feedback = '';
+    $$('.panel').forEach((p) => p.classList.remove('fb-success', 'fb-fail', 'fb-hint'));
+  }, 1100);
+  if (message) setMessage(message); else render();
+}
+// ===== Run persistence: in-progress escape survives a reload =====
+const SAVE_KEY = 'kestrel-pod-save-v1';
+function saveRun() {
+  if (shotMode || !elements.titleScreen.hidden || state.doorOpen) return;
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      state: { ...state, startedAt: undefined, finishedAt: undefined },
+      elapsedMs: Date.now() - state.startedAt,
+      crewPhotoFound, bunkSearched, currentMessage,
+    }));
+  } catch {}
+}
+function loadSave() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    const st = s && s.state;
+    const ok = st && typeof st === 'object'
+      && ['drawer','dial','fuse','stars','wires'].includes(st.stage)
+      && st.inventory && typeof st.inventory === 'object'
+      && ['log','shard','fuse','chart'].every((k) => typeof st.inventory[k] === 'boolean')
+      && Array.isArray(st.dials) && st.dials.length === 3 && st.dials.every((d) => Number.isInteger(d) && d >= 0 && d <= 9)
+      && Number.isFinite(st.moves) && st.moves >= 0
+      && Number.isFinite(s.elapsedMs) && s.elapsedMs >= 0 && s.elapsedMs < 86400000;
+    if (!ok) { clearSave(); return null; }
+    return s;
+  } catch { return null; }
+}
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch {} }
+function restoreSave(save) {
+  const muted = state.muted;
+  state = { ...createState(), ...save.state, muted };
+  state.startedAt = Date.now() - (save.elapsedMs || 0);
+  state.finishedAt = null;
+  crewPhotoFound = !!save.crewPhotoFound;
+  bunkSearched = !!save.bunkSearched;
+  currentMessage = save.currentMessage || currentMessage;
+  elements.titleScreen.hidden = true;
+  closePanels();
+  render(); tickTimer();
+}
 const lockFails = { keypad: 0, dial: 0, stars: 0, wires: 0 };
 const FAIL_HINTS = {
   keypad: 'Hint: the pod nameplate on the wall carries a serial number — four digits, in plain sight.',
@@ -350,6 +408,7 @@ function render() {
   );
 
   updateHintVisibility();
+  saveRun();
 }
 
 function tickTimer() {
@@ -455,7 +514,7 @@ function onKeypadKey(event) {
     sound.unlocked();
     sound.pickup();
     powerRefilledAt = Date.now();
-    setMessage('The console drawer releases. You recover a Log Page and a Keycard Shard. Emergency power surges.');
+    feedback('success', elements.keypadPanel, 'The console drawer releases. You recover a Log Page and a Keycard Shard. Emergency power surges.');
     setTimeout(() => {
       if (state.drawerOpen) closePanels();
       render();
@@ -466,7 +525,7 @@ function onKeypadKey(event) {
     elements.keypadPanel.classList.add('shake');
     sound.denied();
     noteLockFail('keypad', 'keypadFailHint');
-    setMessage('Access denied. The keypad clears.');
+    feedback('fail', elements.keypadPanel, 'Access denied. The keypad clears.');
   }
 }
 
@@ -487,7 +546,7 @@ function onWirePress(event) {
   if (result.result === 'reset') {
     sound.denied();
     noteLockFail('wires', 'starFailHint');
-    setMessage('Wrong signal. The sequence resets. ' + (lockFails.wires >= 2 ? FAIL_HINTS.wires : ''));
+    feedback('fail', elements.wireBox, 'Wrong signal. The sequence resets. ' + (lockFails.wires >= 2 ? FAIL_HINTS.wires : ''));
     render();
     return;
   }
@@ -500,11 +559,13 @@ function onWirePress(event) {
     return;
   }
 
-  setMessage(`Signal accepted: ${color.toUpperCase()}. Continue the sequence.`);
+  feedback('success', elements.wireBox, `Signal accepted: ${color.toUpperCase()}. Continue the sequence.`);
   render();
 }
 
 function winGame() {
+  clearSave();
+  feedback('success', null);
   state.doorOpen = true;
   state.finishedAt = Date.now();
     state.stage = 'escaped';
@@ -534,6 +595,7 @@ function winGame() {
 }
 
 function resetGame() {
+  clearSave();
   const muted = state.muted;
   state = createState();
   state.muted = muted;
@@ -563,7 +625,7 @@ function resetGame() {
 
 function applyShotState() {
   const shot = new URLSearchParams(window.location.search).get('shot');
-  if (!['cover', 'drawer', 'dial', 'stars', 'win'].includes(shot)) return false;
+  if (!['cover', 'pano', 'drawer', 'dial', 'stars', 'win'].includes(shot)) return false;
 
   shotMode = true;
   document.body.dataset.shot = shot;
@@ -580,6 +642,12 @@ function applyShotState() {
   }
 
   elements.titleScreen.hidden = shot === 'cover' ? false : true;
+  if (shot === 'pano') {
+    // Screenshot 1: whole room, three locks labelled in one frame, clue in plain sight.
+    state.startedAt = Date.now() - 12000; state.moves = 0;
+    shotObjective = 'Three locks, one room — A keypad · B dials · C star chart';
+    currentMessage = 'Read the room: the nameplate, the hatch, the stars. The beacon finale waits beyond.';
+  }
   $('.lamp[data-color="blue"]')?.classList.add('on');
   if (shot === 'drawer') {
     state.startedAt = Date.now() - 47000; state.moves = 6;
@@ -738,7 +806,7 @@ function submitKeypad() {
     sound.unlocked();
     sound.pickup();
     powerRefilledAt = Date.now();
-    setMessage('The console drawer releases. You recover a Log Page and a Keycard Shard. Emergency power surges.');
+    feedback('success', elements.keypadPanel, 'The console drawer releases. You recover a Log Page and a Keycard Shard. Emergency power surges.');
     setTimeout(() => {
       closePanels();
       render();
@@ -749,7 +817,7 @@ function submitKeypad() {
     elements.keypadPanel.classList.add('shake');
     sound.denied();
     noteLockFail('keypad', 'keypadFailHint');
-    setMessage('Access denied. The keypad clears.');
+    feedback('fail', elements.keypadPanel, 'Access denied. The keypad clears.');
   }
 }
 
@@ -760,7 +828,7 @@ function tryOpenDial() {
     sound.clunk();
     sound.pickup();
     powerRefilledAt = Date.now();
-    setMessage('The floor hatch releases. Inside: a spare fuse — and a hand-drawn star chart. Emergency power surges.');
+    feedback('success', elements.dialPanel, 'The floor hatch releases. Inside: a spare fuse — and a hand-drawn star chart. Emergency power surges.');
     render();
     setTimeout(() => {
       closePanels();
@@ -774,14 +842,14 @@ function tryOpenDial() {
   elements.dialPanel.classList.add('shake');
   sound.denied();
   noteLockFail('dial', 'dialFailHint');
-  setMessage('The hatch stays sealed. The dials click back into place.');
+  feedback('fail', elements.dialPanel, 'The hatch stays sealed. The dials click back into place.');
   render();
 }
 
 function showHint() {
   if (elements.hintBtn.hidden || stateOfGame() === 'escaped') return;
 
-  setMessage(hintFor(state));
+  feedback('hint', null, hintFor(state));
   state.hintLevel += 1;
 }
 
@@ -884,11 +952,11 @@ $$('.star-btn').forEach((btn) => {
       elements.starPanel.classList.remove('shake'); void elements.starPanel.offsetWidth;
       elements.starPanel.classList.add('shake');
       noteLockFail('stars', 'starFailHint');
-      setMessage('The alignment breaks. The chart line starts again at Vega.');
+      feedback('fail', elements.starPanel, 'The alignment breaks. The chart line starts again at Vega.');
     } else if (result.result === 'opened') {
       sound.unlocked(); sound.pickup();
       powerRefilledAt = Date.now();
-      setMessage('Vega to Sirius — the constellation locks. Somewhere in the airlock, a bolt lets go. Emergency power surges.');
+      feedback('success', elements.starPanel, 'Vega to Sirius — the constellation locks. Somewhere in the airlock, a bolt lets go. Emergency power surges.');
       render();
       setTimeout(() => { closePanels(); render(); }, 800);
       return;
@@ -904,10 +972,14 @@ elements.slotChart.addEventListener('click', () => {
 });
 elements.beginBtn.addEventListener('click', () => {
   sound.ensure();
+  clearSave();
   elements.titleScreen.hidden = true;
   state.startedAt = Date.now(); state.lastProgressAt = Date.now();
   setMessage('Your ears ring. Emergency power hums. Somewhere, a signal repeats.');
 });
+const continueBtn = $('#continueBtn');
+if (continueBtn && !shotMode && loadSave()) continueBtn.hidden = false;
+continueBtn?.addEventListener('click', () => { sound.ensure(); const sv = loadSave(); if (sv) restoreSave(sv); });
 elements.hintBtn.addEventListener('click', showHint);
 elements.restartBtn.addEventListener('click', resetGame);
 elements.winRestart.addEventListener('click', resetGame);
