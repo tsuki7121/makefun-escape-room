@@ -1991,3 +1991,10 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid #ffd76b;outline-
 .star-panel{width:min(580px,92%)}
 #winStats{white-space:pre-line;line-height:1.75}
 #room.win-glow .escape-light{opacity:.6;background:radial-gradient(ellipse 34% 46% at 84% 44%,#ffffff 0,#e8faffcc 34%,transparent 72%),radial-gradient(ellipse at 73% 54%,#fff 0,#e8faff88 20%,transparent 57%)}
+
+/* v10: message clear of inventory, star label backing, signal order legible, fuse contrast */
+.message-bar{bottom:14.6%}
+.star-btn span{background:rgba(4,10,18,.82);padding:1px 6px;border-radius:999px;border:1px solid rgba(127,212,255,.35)}
+.wire-order{display:block;margin:1px 0 5px;color:#9fd8f2;text-align:center;font-size:8.5px;font-weight:900;letter-spacing:.16em}
+#fuseSlot{border:2px solid rgba(140,220,255,.55);box-shadow:0 6px 16px #000c,inset 0 0 0 1px #000}
+.fuse-slot.filled .fuse-window{background:linear-gradient(180deg,#baffd2,#3fe08a);box-shadow:0 0 14px #5cff9d}

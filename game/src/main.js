@@ -601,6 +601,7 @@ function applyShotState() {
     state.inventory.shard = true;
     state.dials = [...CODES.dial];
     state.selectedDial = 1;
+    crewPhotoFound = true;
     state.stage = 'dial';
     currentMessage = 'Set the floor hatch combination from the recovered log.';
     openPanel(elements.dialPanel);
