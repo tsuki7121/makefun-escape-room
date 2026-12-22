@@ -34,7 +34,7 @@
           <span id="chipA" class="lock-chip" aria-label="Lock A: unsolved">A</span>
           <span id="chipB" class="lock-chip" aria-label="Lock B: unsolved">B</span>
           <span id="chipC" class="lock-chip" aria-label="Lock C: unsolved">C</span>
-          <span id="chipD" class="lock-chip" aria-label="Lock D: unsolved">D</span>
+          <span id="chipD" class="lock-chip" aria-label="Beacon finale: offline">◆</span>
         </div>
 
         <div class="power-readout" aria-label="Pod systems">
@@ -261,7 +261,7 @@
             <g id="schA" class="sch-marker"><circle cx="89" cy="29" r="8"/><text x="89" y="33">A</text></g>
             <g id="schB" class="sch-marker"><circle cx="131" cy="42" r="8"/><text x="131" y="46">B</text></g>
             <g id="schC" class="sch-marker"><circle cx="34" cy="29" r="8"/><text x="34" y="33">C</text></g>
-            <g id="schD" class="sch-marker"><circle cx="172" cy="29" r="8"/><text x="172" y="33">D</text></g>
+            <g id="schD" class="sch-marker"><circle cx="172" cy="29" r="8"/><text x="172" y="33">◆</text></g>
             <text x="34" y="64" class="sch-cap">PORTHOLE</text>
             <text x="172" y="64" class="sch-cap">AIRLOCK</text>
           </svg>
@@ -284,7 +284,7 @@
           <h2 class="title-big">KESTREL<br>POD</h2>
           <p class="cover-objective">Restore the beacon to escape.</p>
           <p class="title-sub">You wake alone in a crashed escape pod, orbiting a ringed giant.<br>Read the room. Recover the log. Align the stars. Open the airlock.</p>
-          <div class="title-locks"><span>A · KEYPAD</span><span>B · DIALS</span><span>C · STAR CHART</span><span class="beacon-chip">D · BEACON FINALE</span></div>
+          <div class="title-locks"><span>A · KEYPAD</span><span>B · DIALS</span><span>C · STAR CHART</span><span class="beacon-chip">◆ BEACON FINALE</span></div>
           <button id="beginBtn" class="begin-button" type="button">BEGIN ESCAPE</button>
           <button id="continueBtn" class="continue-button" type="button" hidden>CONTINUE SAVED RUN</button>
           <p class="title-features">3 LOCKS + BEACON · CLUE JOURNAL · CREW PHOTO · S-RANK</p>
@@ -360,8 +360,8 @@
             <button class="dial-down" type="button" aria-label="Decrease third dial">▼</button>
           </div>
         </div>
-        <div class="dial-pressure" aria-label="Hatch pressure"><span>HATCH PRESSURE</span><div class="pressure-track"><span id="dialPressureFill"></span></div></div>
-        <button id="dialOpenBtn" class="primary-button" type="button">Release hatch</button>
+        <div class="dial-pressure" aria-label="Lock B progress"><span>LOCK B PROGRESS</span><div class="pressure-track"><span id="dialPressureFill"></span></div></div>
+        <button id="dialOpenBtn" class="primary-button" type="button">Open service compartment</button>
         <p id="dialFailHint" class="fail-hint" hidden></p>
         <p class="panel-help"><kbd>←</kbd> <kbd>→</kbd> select · <kbd>↑</kbd> <kbd>↓</kbd> turn · <kbd>Enter</kbd> release · <kbd>Esc</kbd> close</p>
       </section>
@@ -400,10 +400,10 @@ The door remembers the signal order.</p>
         <svg class="win-graphic" viewBox="0 0 320 64" aria-hidden="true"><polyline class="win-constellation" points="18,46 78,16 140,40 205,10 262,30"/><circle cx="18" cy="46" r="4"/><circle cx="78" cy="16" r="4"/><circle cx="140" cy="40" r="4"/><circle cx="205" cy="10" r="4"/><circle cx="262" cy="30" r="5"/><polyline class="win-wave" points="270,52 282,52 288,40 294,58 300,52 314,52"/></svg>
         <p class="win-graphic-caption">CONSTELLATION SET · BEACON ANSWERED</p>
         <ul class="win-recap" aria-label="Escape log">
-          <li><b>A</b> Nameplate SN 7391 opened the drawer</li>
-          <li><b>B</b> Crew log dials 4-1-8 freed fuse + chart</li>
-          <li><b>C</b> Vega → Sirius aligned the way home</li>
-          <li><b>D</b> Beacon finale: blue-red-green-blue released the hatch</li>
+          <li><b>A</b> Keypad unlocked</li>
+          <li><b>B</b> Dials calibrated</li>
+          <li><b>C</b> Constellation aligned</li>
+          <li><b>◆</b> Beacon signal restored</li>
         </ul>
         <button id="winRestart" class="primary-button" type="button">Play again <kbd>R</kbd></button>
       </section>

@@ -77,3 +77,12 @@ For staged screenshots, add one of these query strings to `game/index.html`:
 - Three-color art direction: dark base + warm amber light + cold cyan accent; green means solved, red means alarm.
 - Unified feedback: every lock answers through one `feedback()` path — success glows warm-to-green, failure shakes with an alarm edge, hints get a cold outline.
 - Persistence: an in-progress run (stage, inventory, locks, moves, elapsed) autosaves to `localStorage`; the title screen offers Continue, and winning/restarting clears the save. Best escape time/rank persists separately.
+
+## Implemented systems
+Three-lock progression (keypad, dials, star chart) feeding a separate beacon finale; five-slot inventory (uncollected items unnamed); mission checklist, clue journal and hints; oxygen/power meters; unified success/fail/hint feedback; saved run + best-run persistence; S/A/B/C rank; sound; mouse + keyboard; fully offline static files, no network requests.
+
+## Screenshot evidence
+1. Panorama: single room, three labelled locks, plain-sight nameplate clue, inventory.
+2. Lock B dials mid-solve with progress and recovered items.
+3. Lock C constellation partially aligned.
+4. Escaped: rank, stats and answer-free escape log.

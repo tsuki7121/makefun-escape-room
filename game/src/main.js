@@ -176,7 +176,7 @@ function renderJournal() {
     ['A · KEYPAD', state.drawerOpen ? 'Nameplate SN 7391 opened the drawer.' : 'A serial number is stamped somewhere on this pod.'],
     ['B · DIALS', state.hatchOpen ? 'Crew log dials 4-1-8 freed the fuse and chart.' : state.inventory.log ? 'The crew log names the floor-hatch dials.' : 'Locked — recover the crew log first.'],
     ['C · STAR CHART', state.starsDone ? 'Vega to Sirius: the way home is aligned.' : state.inventory.chart ? 'Trace Vega, Rigel, Antares, Polaris, Sirius.' : 'Locked — a chart must be hidden in this pod.'],
-    ['D · SIGNAL WIRES', state.doorOpen ? 'Beacon order blue-red-green-blue released the hatch.' : 'The wall beacon repeats its order. The fuse slot waits.'],
+    ['◆ BEACON FINALE', state.doorOpen ? 'The beacon signal released the hatch.' : 'The wall beacon repeats its order. The fuse slot waits.'],
   ];
   list.innerHTML = entries.map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join('');
 }
@@ -237,7 +237,7 @@ function render() {
   const locks3 = [progress.a, progress.b, progress.c].filter(Boolean).length;
   const beaconState = progress.d ? 'BEACON RESTORED' : (progress.c ? 'BEACON AWAITS' : 'BEACON OFFLINE');
   document.body.dataset.stage = stage;
-  elements.objective.textContent = `${shotObjective || objectiveFor(stage)} · LOCKS ${locks3}/3 · ${beaconState}`;
+  elements.objective.textContent = document.body.dataset.shot === 'pano' && shotObjective ? shotObjective : `${shotObjective || objectiveFor(stage)} · LOCKS ${locks3}/3 · ${beaconState}`;
   const missionCount = $('#missionCount'); if (missionCount) missionCount.textContent = `LOCKS ${locks3}/3`;
   [['#missionA', progress.a], ['#missionB', progress.b], ['#missionC', progress.c], ['#missionD', progress.d]].forEach(([sel, done], i) => {
     const li = $(sel); if (!li) return;
@@ -648,7 +648,7 @@ function applyShotState() {
   if (shot === 'pano') {
     // Screenshot 1: whole room, three locks labelled in one frame, clue in plain sight.
     state.startedAt = Date.now() - 12000; state.moves = 0;
-    shotObjective = 'Three locks, one room';
+    shotObjective = 'Restore the beacon. Escape the pod.';
     currentMessage = 'Read the room: the nameplate, the hatch, the stars. The beacon finale waits beyond.';
   }
   $('.lamp[data-color="blue"]')?.classList.add('on');

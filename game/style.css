@@ -2031,7 +2031,7 @@ body[data-shot="pano"] .hotspot::after{font-size:14px;padding:5px 14px;border-co
 body[data-shot="pano"] .hotspot[data-action="drawer"]::after{content:'A · KEYPAD'}
 body[data-shot="pano"] .hotspot[data-action="hatch"]::after{content:'B · DIALS'}
 body[data-shot="pano"] .hotspot[data-action="porthole"]::after{content:'C · STAR CHART'}
-body[data-shot="pano"] .hotspot[data-action="door"]::after{content:'D · BEACON';font-size:11px;border-color:var(--cold);color:#dff6ff;background:rgba(4,16,24,.82)}
+body[data-shot="pano"] .hotspot[data-action="door"]::after{content:'◆ BEACON';font-size:11px;border-color:var(--cold);color:#dff6ff;background:rgba(4,16,24,.82)}
 body[data-shot="pano"] .hotspot[data-action="vent"]::after,
 body[data-shot="pano"] .hotspot[data-action="bunk"]::after,
 body[data-shot="pano"] .hotspot[data-action="nameplate"]::after{display:none}
@@ -2050,3 +2050,19 @@ body[data-shot="pano"] h1{font-size:40px;letter-spacing:.1em}
 body[data-shot="pano"] #objective{font-size:15px;font-weight:700;color:#ffe9b8;text-shadow:0 2px 10px #000}
 .slot.empty{opacity:.3}
 .wire-order{letter-spacing:.14em;color:#9fd8f2}
+
+/* v15 five-angle loop: declutter, no spoilers, clean win */
+.slot.empty .slot-name{visibility:hidden}
+.slot.empty .slot-icon{opacity:.18}
+body[data-shot="pano"] .pod-schematic{display:none}
+body[data-shot="pano"] .signal-box{background:transparent;border-color:transparent;box-shadow:none}
+body[data-shot="pano"] .signal-label,body[data-shot="pano"] .signal-caption{display:none}
+body[data-shot="pano"] .hud-heading h1{font-size:56px;letter-spacing:.04em}
+body[data-shot="pano"] #objective{font-size:17px;color:#ffd76b;font-weight:700}
+body[data-shot="win"] .mission-checklist,body[data-shot="win"] #objective,body[data-shot="win"] .hud-stats,body[data-shot="win"] .lock-chips,body[data-shot="win"] .power-readout{visibility:hidden}
+body[data-shot="pano"] .hud-heading h1{font-size:46px;line-height:1}
+body[data-shot="pano"] #objective{font-size:15px;white-space:nowrap}
+body[data-shot="pano"] .signal-box{background:transparent!important;border:none!important;box-shadow:none!important}
+body[data-shot="pano"] .signal-box .rivet{display:none}
+/* v16 loop2: pano is cover - one dominant room, no dashboard */
+body[data-shot="pano"] .hud-stats,body[data-shot="pano"] .lock-chips,body[data-shot="pano"] .power-readout,body[data-shot="pano"] .mission-checklist,body[data-shot="pano"] .message-bar,body[data-shot="pano"] .hud-controls{display:none}
