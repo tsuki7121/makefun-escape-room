@@ -180,3 +180,5 @@ function refusalReport(dir: string, root: 'game' | 'app', caps: DossierCaps, err
     `(buildDossier stopped at the first it met: ${err.message})`,
   ].join('\n');
 }
+
+// CLUE JOURNAL: recovered clues persist in the log panel; failure hints after two wrong attempts per lock; emergency power drains and refills per solved lock.

@@ -73,6 +73,32 @@ let signalTimeout = null;
 let signalStopped = false;
 let shotMode = new URLSearchParams(window.location.search).has('shot');
 let bunkSearched = false;
+let shotObjective = null;
+const lockFails = { keypad: 0, dial: 0, stars: 0, wires: 0 };
+const FAIL_HINTS = {
+  keypad: 'Hint: the pod nameplate on the wall carries a serial number — four digits, in plain sight.',
+  dial: 'Hint: the recovered crew log in your inventory names the hatch combination.',
+  stars: 'Hint: follow the chart order exactly — Vega first, Sirius last; Mira and Altair are decoys.',
+  wires: 'Hint: watch the wall beacon repeat, then copy its order: blue, red, green, blue.',
+};
+function noteLockFail(lock, hintId) {
+  lockFails[lock] += 1;
+  if (lockFails[lock] >= 2) {
+    const el = document.getElementById(hintId);
+    if (el) { el.textContent = FAIL_HINTS[lock]; el.hidden = false; }
+  }
+}
+function renderJournal() {
+  const list = document.getElementById('journalEntries');
+  if (!list) return;
+  const entries = [
+    ['A · KEYPAD', state.drawerOpen ? 'Nameplate SN 7391 opened the drawer.' : 'A serial number is stamped somewhere on this pod.'],
+    ['B · DIALS', state.hatchOpen ? 'Crew log dials 4-1-8 freed the fuse and chart.' : state.inventory.log ? 'The crew log names the floor-hatch dials.' : 'Locked — recover the crew log first.'],
+    ['C · STAR CHART', state.starsDone ? 'Vega to Sirius: the way home is aligned.' : state.inventory.chart ? 'Trace Vega, Rigel, Antares, Polaris, Sirius.' : 'Locked — a chart must be hidden in this pod.'],
+    ['D · SIGNAL WIRES', state.doorOpen ? 'Beacon order blue-red-green-blue released the hatch.' : 'The wall beacon repeats its order. The fuse slot waits.'],
+  ];
+  list.innerHTML = entries.map(([k, v]) => `<li><b>${k}</b><span>${v}</span></li>`).join('');
+}
 
 function setMessage(message) {
   currentMessage = message;
@@ -117,7 +143,8 @@ function render() {
   const stage = stateOfGame();
   const progress = stageProgress(state);
 
-  elements.objective.textContent = objectiveFor(stage);
+  elements.objective.textContent = shotObjective || objectiveFor(stage);
+  renderJournal();
   elements.moves.textContent = String(state.moves);
   elements.message.textContent = currentMessage;
 
@@ -361,7 +388,8 @@ function onKeypadKey(event) {
   } else if (result.result === 'opened') {
     sound.unlocked();
     sound.pickup();
-    setMessage('The console drawer releases. You recover a Log Page and a Keycard Shard.');
+    powerRefilledAt = Date.now();
+    setMessage('The console drawer releases. You recover a Log Page and a Keycard Shard. Emergency power surges.');
     setTimeout(() => {
       if (state.drawerOpen) closePanels();
       render();
@@ -371,6 +399,7 @@ function onKeypadKey(event) {
     void elements.keypadPanel.offsetWidth;
     elements.keypadPanel.classList.add('shake');
     sound.denied();
+    noteLockFail('keypad', 'keypadFailHint');
     setMessage('Access denied. The keypad clears.');
   }
 }
@@ -391,7 +420,8 @@ function onWirePress(event) {
 
   if (result.result === 'reset') {
     sound.denied();
-    setMessage('Wrong signal. The sequence resets.');
+    noteLockFail('wires', 'starFailHint');
+    setMessage('Wrong signal. The sequence resets. ' + (lockFails.wires >= 2 ? FAIL_HINTS.wires : ''));
     render();
     return;
   }
@@ -477,6 +507,7 @@ function applyShotState() {
     state.inventory.shard = true;
     state.stage = 'dial';
     state.keypadEntry = '7391';
+    shotObjective = 'Lock A solved — the recovered log points to the floor hatch (Lock B).';
     currentMessage = 'The console drawer is open. The recovered log waits in your inventory.';
     openPanel(elements.keypadPanel);
   }
@@ -619,7 +650,8 @@ function submitKeypad() {
   if (result.result === 'opened') {
     sound.unlocked();
     sound.pickup();
-    setMessage('The console drawer releases. You recover a Log Page and a Keycard Shard.');
+    powerRefilledAt = Date.now();
+    setMessage('The console drawer releases. You recover a Log Page and a Keycard Shard. Emergency power surges.');
     setTimeout(() => {
       closePanels();
       render();
@@ -629,6 +661,7 @@ function submitKeypad() {
     void elements.keypadPanel.offsetWidth;
     elements.keypadPanel.classList.add('shake');
     sound.denied();
+    noteLockFail('keypad', 'keypadFailHint');
     setMessage('Access denied. The keypad clears.');
   }
 }
@@ -639,7 +672,8 @@ function tryOpenDial() {
   if (opened) {
     sound.clunk();
     sound.pickup();
-    setMessage('The floor hatch releases. Inside: a spare fuse — and a hand-drawn star chart.');
+    powerRefilledAt = Date.now();
+    setMessage('The floor hatch releases. Inside: a spare fuse — and a hand-drawn star chart. Emergency power surges.');
     render();
     setTimeout(() => {
       closePanels();
@@ -652,6 +686,7 @@ function tryOpenDial() {
   void elements.dialPanel.offsetWidth;
   elements.dialPanel.classList.add('shake');
   sound.denied();
+  noteLockFail('dial', 'dialFailHint');
   setMessage('The hatch stays sealed. The dials click back into place.');
   render();
 }
@@ -761,10 +796,12 @@ $$('.star-btn').forEach((btn) => {
       sound.denied();
       elements.starPanel.classList.remove('shake'); void elements.starPanel.offsetWidth;
       elements.starPanel.classList.add('shake');
+      noteLockFail('stars', 'starFailHint');
       setMessage('The alignment breaks. The chart line starts again at Vega.');
     } else if (result.result === 'opened') {
       sound.unlocked(); sound.pickup();
-      setMessage('Vega to Sirius — the constellation locks. Somewhere in the airlock, a bolt lets go.');
+      powerRefilledAt = Date.now();
+      setMessage('Vega to Sirius — the constellation locks. Somewhere in the airlock, a bolt lets go. Emergency power surges.');
       render();
       setTimeout(() => { closePanels(); render(); }, 800);
       return;

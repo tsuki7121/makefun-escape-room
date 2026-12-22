@@ -43,3 +43,10 @@ For staged screenshots, add one of these query strings to `game/index.html`:
 - `?shot=dial`
 - `?shot=stars`
 - `?shot=win`
+
+## Systems
+
+- Clue journal: the recovered log panel keeps every clue, unlocking entries as locks fall.
+- Failure hints: two wrong attempts on a lock surface a specific in-panel hint.
+- Emergency power drains over time and surges back each time a lock is solved.
+- Win screen traces the aligned constellation and the answered beacon waveform.

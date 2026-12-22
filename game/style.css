@@ -1891,3 +1891,15 @@ body[data-shot="win"] #winPanel { animation:none; }
 .dust span:nth-child(1){left:12%;top:78%}.dust span:nth-child(2){left:24%;top:64%;animation-delay:-3s}.dust span:nth-child(3){left:36%;top:82%;animation-delay:-6s}.dust span:nth-child(4){left:47%;top:58%;animation-delay:-2s}.dust span:nth-child(5){left:58%;top:74%;animation-delay:-8s}.dust span:nth-child(6){left:66%;top:50%;animation-delay:-4s}.dust span:nth-child(7){left:73%;top:80%;animation-delay:-7s}.dust span:nth-child(8){left:81%;top:62%;animation-delay:-1s}.dust span:nth-child(9){left:88%;top:72%;animation-delay:-5s}.dust span:nth-child(10){left:30%;top:40%;animation-delay:-9s}.dust span:nth-child(11){left:52%;top:34%;animation-delay:-2.5s}.dust span:nth-child(12){left:92%;top:44%;animation-delay:-6.5s}
 @keyframes dustdrift{0%{transform:translate(0,0);opacity:0}15%{opacity:.9}85%{opacity:.7}100%{transform:translate(26px,-120px);opacity:0}}
 body[data-shot] .dust span{animation:none;opacity:.75}
+
+/* v5: failure hints, clue journal, win graphic, title features */
+.fail-hint{margin:10px 0 0;padding:9px 12px;border:1px solid rgba(255,196,86,.55);border-radius:10px;background:rgba(255,170,40,.12);color:#ffd98a;font-size:13px;line-height:1.45}
+.journal-entries{list-style:none;margin:14px 0 4px;padding:0;display:grid;gap:7px}
+.journal-entries li{display:flex;gap:10px;align-items:baseline;padding:8px 11px;border:1px solid rgba(120,200,255,.22);border-radius:10px;background:rgba(16,32,48,.55);font-size:13px;color:#cfe6f5}
+.journal-entries b{color:#7fd4ff;letter-spacing:.08em;font-size:11px;white-space:nowrap}
+.win-graphic{width:320px;max-width:82%;height:64px;margin:2px auto 0;display:block}
+.win-graphic circle{fill:#ffe9a8}
+.win-constellation{fill:none;stroke:#ffd166;stroke-width:2.5;stroke-linejoin:round}
+.win-wave{fill:none;stroke:#5ee7ff;stroke-width:2.5;stroke-linejoin:round}
+.win-graphic-caption{margin:0;color:#8fd8ff;letter-spacing:.22em;font-size:10px}
+.title-features{margin:14px 0 4px;color:#9fd8f2;letter-spacing:.18em;font-size:11px}
