@@ -2039,3 +2039,14 @@ body[data-shot="pano"] .hotspot::before{width:22px;height:22px;margin:-11px;box-
 body[data-shot="pano"] #objective{color:var(--warm);font-weight:800}
 body[data-shot="pano"] .nameplate{box-shadow:0 0 26px #ffb86baa;outline:1px solid var(--warm)}
 body[data-shot="pano"] .hotspot[data-action="hatch"]::after{transform:translate(-50%,-22px)}
+
+/* v14 five-angle critique: declutter pano, beacon finale framing, clean win */
+body[data-shot="pano"] .wire-box{display:none}
+body[data-shot="pano"] .fuse-slot{opacity:.28;filter:saturate(.35)}
+body:not([data-stage="wires"]):not([data-stage="escaped"]):not([data-stage="fuse"]) .wire-box{opacity:.38;filter:saturate(.5)}
+body[data-stage="escaped"] .message-bar{display:none}
+body[data-stage="escaped"] .mission-checklist,body[data-stage="escaped"] .wire-box,body[data-stage="escaped"] .fuse-slot{opacity:.14}
+body[data-shot="pano"] h1{font-size:40px;letter-spacing:.1em}
+body[data-shot="pano"] #objective{font-size:15px;font-weight:700;color:#ffe9b8;text-shadow:0 2px 10px #000}
+.slot.empty{opacity:.3}
+.wire-order{letter-spacing:.14em;color:#9fd8f2}

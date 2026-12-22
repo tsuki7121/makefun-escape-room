@@ -54,13 +54,13 @@ For staged screenshots, add one of these query strings to `game/index.html`:
 - Emergency power drains over time and surges back each time a lock is solved.
 - Win screen traces the aligned constellation and the answered beacon waveform.
 
-- Mission checklist: a live A-D tracker in the room marks the current lock and checks off each solved lock (SYSTEMS n/4 in the objective too).
+- Mission checklist: a live A-D tracker in the room marks the current lock and checks off each solved lock (LOCKS n/3 · BEACON state in the objective too).
 - Inspectable room: bunk and vent open inspection cards; searching the bunk recovers the Crew Photo collectible, kept in inventory and remembered in the rescue epilogue.
 - Rescue epilogue: the win screen closes the story and reports time, moves, wrong tries and whether the crew photo was saved.
 
 - Pod schematic: the mission panel carries a blueprint of the pod with A-D markers that pulse on the current lock and turn green as locks fall.
 - Oxygen + alarm phases: oxygen drains over time and recovers a little per lock; the HUD alarm phase (NOMINAL/CAUTION/CRITICAL/RESCUE) drives the room's red vignette.
-- Shape-coded signal: lamps and wire terminals carry circle/triangle/square symbols as well as colors, so the beacon finale never depends on color alone.
+- Shape-coded signal: lamps and wire terminals carry circle/triangle/square symbols as well as colors, so the beacon finale never depends on color alone. The sequence is never printed — watch the lamps repeat it, then repeat it back.
 - Worn keypad + hatch pressure: the four code keys are visibly fingerprint-worn, and the dial panel's pressure gauge rises as the hatch combination nears release.
 
 - Best-run persistence: your fastest escape and rank are kept in localStorage, shown on the title screen as a target to beat and celebrated as NEW BEST on the win screen.

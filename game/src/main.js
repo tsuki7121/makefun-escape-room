@@ -234,8 +234,11 @@ function render() {
   const progress = stageProgress(state);
 
   const locksDone = [progress.a, progress.b, progress.c, progress.d].filter(Boolean).length;
-  elements.objective.textContent = `${shotObjective || objectiveFor(stage)} · SYSTEMS ${locksDone}/4`;
-  const missionCount = $('#missionCount'); if (missionCount) missionCount.textContent = `SYSTEMS ${locksDone}/4`;
+  const locks3 = [progress.a, progress.b, progress.c].filter(Boolean).length;
+  const beaconState = progress.d ? 'BEACON RESTORED' : (progress.c ? 'BEACON AWAITS' : 'BEACON OFFLINE');
+  document.body.dataset.stage = stage;
+  elements.objective.textContent = `${shotObjective || objectiveFor(stage)} · LOCKS ${locks3}/3 · ${beaconState}`;
+  const missionCount = $('#missionCount'); if (missionCount) missionCount.textContent = `LOCKS ${locks3}/3`;
   [['#missionA', progress.a], ['#missionB', progress.b], ['#missionC', progress.c], ['#missionD', progress.d]].forEach(([sel, done], i) => {
     const li = $(sel); if (!li) return;
     li.classList.toggle('done', done);
@@ -578,7 +581,7 @@ function winGame() {
     const score = elapsed / 1000 + state.moves * 2 + state.wrongAttempts * 15 + state.hintLevel * 10;
     const rank = score < 240 ? 'S' : score < 420 ? 'A' : score < 720 ? 'B' : 'C';
     const rankEl = $('#winRank'); if (rankEl) rankEl.textContent = `ESCAPE RANK · ${rank}`;
-    elements.winStats.textContent = `Time: ${formatTime(elapsed)} · Moves: ${state.moves} · Wrong tries: ${state.wrongAttempts}\nSystems 4/4${crewPhotoFound ? ' · Crew photo saved' : ' · Crew photo left behind'}`;
+    elements.winStats.textContent = `Time: ${formatTime(elapsed)} · Moves: ${state.moves} · Wrong tries: ${state.wrongAttempts}\nLocks 3/3 · Beacon restored${crewPhotoFound ? ' · Crew photo saved' : ' · Crew photo left behind'}`;
     const epi = $('#winEpilogue');
     if (epi) epi.textContent = (crewPhotoFound
       ? 'Rescue answers on the beacon frequency you restored. As the pod falls away below, the crew photo in your pocket finally has somewhere to go home to.'
@@ -645,7 +648,7 @@ function applyShotState() {
   if (shot === 'pano') {
     // Screenshot 1: whole room, three locks labelled in one frame, clue in plain sight.
     state.startedAt = Date.now() - 12000; state.moves = 0;
-    shotObjective = 'Three locks, one room — A keypad · B dials · C star chart';
+    shotObjective = 'Three locks, one room';
     currentMessage = 'Read the room: the nameplate, the hatch, the stars. The beacon finale waits beyond.';
   }
   $('.lamp[data-color="blue"]')?.classList.add('on');
@@ -667,11 +670,11 @@ function applyShotState() {
     state.drawerOpen = true;
     state.inventory.log = true;
     state.inventory.shard = true;
-    state.dials = [...CODES.dial];
-    state.selectedDial = 1;
+    state.dials = [CODES.dial[0], CODES.dial[1], 0];
+    state.selectedDial = 2;
     crewPhotoFound = true;
     state.stage = 'dial';
-    currentMessage = 'Set the floor hatch combination from the recovered log.';
+    currentMessage = 'Two dials set from the recovered log — one to go.';
     openPanel(elements.dialPanel);
   }
 
@@ -703,7 +706,7 @@ function applyShotState() {
     state.moves = 18;
     state.startedAt = state.finishedAt - 187000;
     currentMessage = 'The exit hatch opens into white light.';
-    elements.winStats.textContent = 'Time: 03:07 · Moves: 18 · Wrong tries: 0\nSystems 4/4 · Crew photo saved';
+    elements.winStats.textContent = 'Time: 03:07 · Moves: 18 · Wrong tries: 0\nLocks 3/3 · Beacon restored · Crew photo saved';
     const r = $('#winRank'); if (r) r.textContent = 'ESCAPE RANK · S';
     const wb = $('#winBest'); if (wb) { wb.hidden = false; wb.textContent = '★ NEW BEST — 03:07 · RANK S'; }
     openPanel(elements.winPanel);
