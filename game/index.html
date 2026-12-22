@@ -282,6 +282,7 @@
         <div class="title-card">
           <p class="eyebrow">A SINGLE-ROOM ESCAPE · THREE LOCKS · ONE DISTRESS SIGNAL</p>
           <h2 class="title-big">KESTREL<br>POD</h2>
+          <p class="cover-objective">Restore the beacon to escape.</p>
           <p class="title-sub">You wake alone in a crashed escape pod, orbiting a ringed giant.<br>Read the room. Recover the log. Align the stars. Open the airlock.</p>
           <div class="title-locks"><span>A · KEYPAD</span><span>B · DIALS</span><span>C · STAR CHART</span><span class="beacon-chip">D · BEACON FINALE</span></div>
           <button id="beginBtn" class="begin-button" type="button">BEGIN ESCAPE</button>
@@ -340,7 +341,7 @@
         <button class="panel-close" type="button" data-close aria-label="Close floor hatch dials">×</button>
         <p class="eyebrow">LOCK B · FLOOR HATCH</p>
         <h2 id="dialTitle">Maintenance dials</h2>
-        <p class="panel-description">Set all three dials, then release the hatch.</p>
+        <p class="panel-description">Set the dials to match the journal clue, then release the hatch.</p>
         <div class="dial-bank" role="group" aria-label="Three combination dials">
           <div class="dial" data-dial="0" role="group" aria-label="First dial">
             <button class="dial-up" type="button" aria-label="Increase first dial">▲</button>
@@ -389,7 +390,7 @@ The door remembers the signal order.</p>
 
       <section id="winPanel" class="panel win-panel" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
         <p class="eyebrow">KESTREL POD · EXIT RELEASED</p>
-        <h2 id="winTitle">You made it out.</h2>
+        <h2 id="winTitle" class="escape-result">Beacon restored — pod escaped.</h2>
         <p class="win-description">The hatch opens into white light. Behind you, the beacon keeps calling.</p>
         <p class="win-epilogue" id="winEpilogue">Rescue answers on the beacon frequency you restored. As the pod falls away below, the crew photo in your pocket finally has somewhere to go home to.</p>
         <p id="winRank" class="win-rank">RANK S</p>

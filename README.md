@@ -32,6 +32,8 @@ The beacon finale (D) is not a fourth lock: fit the recovered fuse into the exit
 - `game/src/locks.js` — keypad, dial, wire, and lock logic
 - `game/src/main.js` — interface wiring and game flow
 
+Single-room crashed-pod escape: three locks (keypad, dials, star sequence), then restore the beacon in the wire finale. Journal clues support each puzzle; four deterministic `?shot=` states show cover, dials, stars, and the escape result.
+
 ## Offline play and screenshots
 
 The game uses no external fonts, libraries, or network requests; the painted pod backdrop ships locally as `game/assets/pod.webp`. All sound is synthesized in the browser with Web Audio.
