@@ -1967,3 +1967,17 @@ body[data-alarm="caution"] .room-vignette{box-shadow:inset 0 0 110px rgba(255,90
 .power-readout{width:clamp(96px,9vw,118px)}
 .power-label{white-space:nowrap;font-size:8.5px}
 .signal-caption{white-space:nowrap}
+
+/* v8: player-facing cover, best-run persistence, worn-key scuffs, star grid + next ring, focus rings */
+.best-run,.win-best{display:inline-block;margin:10px auto 0;padding:6px 14px;border:1px solid rgba(255,217,138,.65);border-radius:999px;background:rgba(255,196,86,.12);color:#ffe9b8;font-size:11px;font-weight:900;letter-spacing:.18em}
+.win-best{margin:2px auto 6px}
+.key{position:relative}
+.key.worn{background:repeating-linear-gradient(115deg,rgba(255,240,200,.16) 0 3px,transparent 3px 9px),radial-gradient(circle at 50% 38%,rgba(255,233,184,.55),transparent 62%),linear-gradient(#5a6d80,#24344a);box-shadow:inset 0 0 0 1px rgba(255,233,184,.5),inset 0 -6px 10px rgba(0,0,0,.35),0 0 10px rgba(255,217,138,.18)}
+.key.worn::after{content:'';position:absolute;left:50%;bottom:7px;width:7px;height:7px;transform:translateX(-50%);border-radius:50%;background:rgba(255,233,184,.75);box-shadow:0 0 6px rgba(255,217,138,.8)}
+.keypad-dots{text-align:center;font-size:15px;letter-spacing:.45em;color:#ffd76b;margin:8px 0 2px}
+.star-field{background:linear-gradient(rgba(127,212,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(127,212,255,.07) 1px,transparent 1px),radial-gradient(ellipse at 70% 24%,rgba(124,92,255,.28),transparent 55%),radial-gradient(ellipse at 22% 78%,rgba(64,224,255,.2),transparent 52%),radial-gradient(ellipse at 78% 30%,#274b73 0,#101d33 42%,#050914 78%);background-size:44px 44px,44px 44px,100% 100%,100% 100%,100% 100%}
+.star-btn.next i{box-shadow:0 0 0 3px rgba(255,215,107,.85),0 0 26px 12px rgba(255,215,107,.55);animation:starNextPulse 1.6s ease-in-out infinite}
+@keyframes starNextPulse{0%,100%{box-shadow:0 0 0 3px rgba(255,215,107,.85),0 0 18px 7px rgba(255,215,107,.4)}50%{box-shadow:0 0 0 6px rgba(255,215,107,.45),0 0 30px 14px rgba(255,215,107,.65)}}
+body[data-shot] .star-btn.next i{animation:none}
+.star-progress{font-size:15px;letter-spacing:.28em}
+button:focus-visible,[tabindex]:focus-visible{outline:2px solid #ffd76b;outline-offset:2px}

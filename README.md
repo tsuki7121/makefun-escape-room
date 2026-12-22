@@ -59,3 +59,8 @@ For staged screenshots, add one of these query strings to `game/index.html`:
 - Oxygen + alarm phases: oxygen drains over time and recovers a little per lock; the HUD alarm phase (NOMINAL/CAUTION/CRITICAL/RESCUE) drives the room's red vignette.
 - Shape-coded signal: lamps and wire terminals carry circle/triangle/square symbols as well as colors, so Lock D never depends on color alone.
 - Worn keypad + hatch pressure: the four code keys are visibly fingerprint-worn, and the dial panel's pressure gauge rises as the hatch combination nears release.
+
+- Best-run persistence: your fastest escape and rank are kept in localStorage, shown on the title screen as a target to beat and celebrated as NEW BEST on the win screen.
+- Worn keys + entry dots: the four code keys are scuffed and fingerprint-sheened, with a dot readout tracking entry progress.
+- Star chart grid: the chart sits on a coordinate grid over nebula washes, counts n/5 ALIGNED, and rings the next star in sequence.
+- Epilogue variants: the rescue ending changes if the crew photo was left behind, and a flawless run earns its own commendation line.

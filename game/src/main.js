@@ -87,6 +87,16 @@ function openInspect(kind) {
   openPanel($('#inspectPanel'));
 }
 let shotObjective = null;
+const BEST_KEY = 'kestrel-pod-best';
+function loadBest() {
+  try { const b = JSON.parse(localStorage.getItem(BEST_KEY)); return b && b.ms > 0 ? b : null; } catch { return null; }
+}
+function showBestRun() {
+  const el = $('#bestRun'); if (!el) return;
+  const best = loadBest();
+  el.hidden = !best;
+  if (best) el.textContent = `BEST ESCAPE ${formatTime(best.ms)} · RANK ${best.rank} — BEAT IT`;
+}
 const lockFails = { keypad: 0, dial: 0, stars: 0, wires: 0 };
 const FAIL_HINTS = {
   keypad: 'Hint: the pod nameplate on the wall carries a serial number — four digits, in plain sight.',
@@ -262,6 +272,8 @@ function render() {
   const entryLength = state.keypadEntry.length;
   elements.keypadDisplay.textContent =
     state.keypadEntry + '•'.repeat(Math.max(0, 4 - entryLength)) || '____';
+  const dots = $('#keypadDots');
+  if (dots) dots.textContent = [0, 1, 2, 3].map((i) => (i < entryLength ? '●' : '○')).join(' ');
 
   $$('.dial').forEach((dialElement, index) => {
     const value = state.dials[index];
@@ -319,10 +331,12 @@ function render() {
   elements.slotChart.classList.toggle('empty', !state.inventory.chart);
   elements.slotChart.disabled = !state.inventory.chart;
   elements.slotChart.setAttribute('aria-label', `Star Chart: ${state.inventory.chart ? 'in inventory' : 'not yet found'}`);
-  elements.starProgress.textContent = CODES.starOrder.map((_, i) => i < state.starProgress || state.starsDone ? '●' : '○').join(' ');
+  const starsLit = state.starsDone ? 5 : state.starProgress;
+  elements.starProgress.textContent = `${starsLit}/5 ALIGNED  ` + CODES.starOrder.map((_, i) => i < starsLit ? '●' : '○').join(' ');
   $$('.star-btn').forEach((b) => {
     const idx = CODES.starOrder.indexOf(b.dataset.star);
     b.classList.toggle('lit', state.starsDone ? idx >= 0 : idx >= 0 && idx < state.starProgress);
+    b.classList.toggle('next', !state.starsDone && idx === state.starProgress);
   });
   const pts = [[12,37],[34,16],[55,35],[74,11],[90,29]].slice(0, state.starsDone ? 5 : state.starProgress).map(p=>p.join(',')).join(' ');
   const poly = $('#starPolyline'); if (poly) poly.setAttribute('points', pts);
@@ -493,7 +507,6 @@ function onWirePress(event) {
 function winGame() {
   state.doorOpen = true;
   state.finishedAt = Date.now();
-  crewPhotoFound = true;
     state.stage = 'escaped';
   state.lastProgressAt = state.finishedAt;
   render();
@@ -505,6 +518,17 @@ function winGame() {
     const rank = score < 240 ? 'S' : score < 420 ? 'A' : score < 720 ? 'B' : 'C';
     const rankEl = $('#winRank'); if (rankEl) rankEl.textContent = `ESCAPE RANK · ${rank}`;
     elements.winStats.textContent = `Time: ${formatTime(elapsed)} · Moves: ${state.moves} · Wrong tries: ${state.wrongAttempts} · Locks 4/4${crewPhotoFound ? ' · Crew photo saved' : ''}`;
+    const epi = $('#winEpilogue');
+    if (epi) epi.textContent = (crewPhotoFound
+      ? 'Rescue answers on the beacon frequency you restored. As the pod falls away below, the crew photo in your pocket finally has somewhere to go home to.'
+      : 'Rescue answers on the beacon frequency you restored. The pod falls away below — and somewhere in its dark, a photo by the sea keeps waiting.')
+      + (state.wrongAttempts === 0 ? ' Not one wrong try: the pod never even knew you were afraid.' : '');
+    const prevBest = loadBest();
+    const isBest = !prevBest || elapsed < prevBest.ms;
+    if (isBest) { try { localStorage.setItem(BEST_KEY, JSON.stringify({ ms: elapsed, rank })); } catch {} }
+    const wb = $('#winBest');
+    if (wb) { wb.hidden = false; wb.textContent = isBest ? `★ NEW BEST — ${formatTime(elapsed)} · RANK ${rank}` : `BEST ${formatTime(prevBest.ms)} · RANK ${prevBest.rank}`; }
+    showBestRun();
     openPanel(elements.winPanel);
   }, 900);
 }
@@ -534,6 +558,7 @@ function resetGame() {
 
   render();
   tickTimer();
+  showBestRun();
 }
 
 function applyShotState() {
@@ -548,6 +573,7 @@ function applyShotState() {
   closePanels();
 
   if (shot === 'cover') {
+    const br = $('#bestRun'); if (br) { br.hidden = false; br.textContent = 'BEST ESCAPE 03:07 · RANK S — BEAT IT'; }
     elements.titleScreen.hidden = false;
     currentMessage = 'Your ears ring. Emergency power hums. Somewhere, a signal repeats.';
     $('.lamp[data-color="blue"]')?.classList.add('on');
@@ -610,6 +636,7 @@ function applyShotState() {
     currentMessage = 'The exit hatch opens into white light.';
     elements.winStats.textContent = 'Time: 03:07 · Moves: 18 · Wrong tries: 0 · Locks 4/4 · Crew photo saved';
     const r = $('#winRank'); if (r) r.textContent = 'ESCAPE RANK · S';
+    const wb = $('#winBest'); if (wb) { wb.hidden = false; wb.textContent = '★ NEW BEST — 03:07 · RANK S'; }
     openPanel(elements.winPanel);
   }
 
