@@ -1998,3 +1998,8 @@ button:focus-visible,[tabindex]:focus-visible{outline:2px solid #ffd76b;outline-
 .wire-order{display:block;margin:1px 0 5px;color:#9fd8f2;text-align:center;font-size:8.5px;font-weight:900;letter-spacing:.16em}
 #fuseSlot{border:2px solid rgba(140,220,255,.55);box-shadow:0 6px 16px #000c,inset 0 0 0 1px #000}
 .fuse-slot.filled .fuse-window{background:linear-gradient(180deg,#baffd2,#3fe08a);box-shadow:0 0 14px #5cff9d}
+
+/* v11: message above panels, nameplate hotspot clear of serial, signal order bigger */
+.message-bar{z-index:40;bottom:13.6%;box-shadow:0 6px 22px #000d}
+#nameplate .hotspot{transform:translate(-50%,38%)}
+.wire-order{font-size:9.5px;color:#c9ecff}
