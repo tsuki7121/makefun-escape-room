@@ -176,8 +176,8 @@ function render() {
   const progress = stageProgress(state);
 
   const locksDone = [progress.a, progress.b, progress.c, progress.d].filter(Boolean).length;
-  elements.objective.textContent = `${shotObjective || objectiveFor(stage)} · LOCKS ${locksDone}/4`;
-  const missionCount = $('#missionCount'); if (missionCount) missionCount.textContent = `LOCKS ${locksDone}/4`;
+  elements.objective.textContent = `${shotObjective || objectiveFor(stage)} · SYSTEMS ${locksDone}/4`;
+  const missionCount = $('#missionCount'); if (missionCount) missionCount.textContent = `SYSTEMS ${locksDone}/4`;
   [['#missionA', progress.a], ['#missionB', progress.b], ['#missionC', progress.c], ['#missionD', progress.d]].forEach(([sel, done], i) => {
     const li = $(sel); if (!li) return;
     li.classList.toggle('done', done);
@@ -517,7 +517,7 @@ function winGame() {
     const score = elapsed / 1000 + state.moves * 2 + state.wrongAttempts * 15 + state.hintLevel * 10;
     const rank = score < 240 ? 'S' : score < 420 ? 'A' : score < 720 ? 'B' : 'C';
     const rankEl = $('#winRank'); if (rankEl) rankEl.textContent = `ESCAPE RANK · ${rank}`;
-    elements.winStats.textContent = `Time: ${formatTime(elapsed)} · Moves: ${state.moves} · Wrong tries: ${state.wrongAttempts} · Locks 4/4${crewPhotoFound ? ' · Crew photo saved' : ''}`;
+    elements.winStats.textContent = `Time: ${formatTime(elapsed)} · Moves: ${state.moves} · Wrong tries: ${state.wrongAttempts}\nSystems 4/4${crewPhotoFound ? ' · Crew photo saved' : ' · Crew photo left behind'}`;
     const epi = $('#winEpilogue');
     if (epi) epi.textContent = (crewPhotoFound
       ? 'Rescue answers on the beacon frequency you restored. As the pod falls away below, the crew photo in your pocket finally has somewhere to go home to.'
@@ -634,7 +634,7 @@ function applyShotState() {
     state.moves = 18;
     state.startedAt = state.finishedAt - 187000;
     currentMessage = 'The exit hatch opens into white light.';
-    elements.winStats.textContent = 'Time: 03:07 · Moves: 18 · Wrong tries: 0 · Locks 4/4 · Crew photo saved';
+    elements.winStats.textContent = 'Time: 03:07 · Moves: 18 · Wrong tries: 0\nSystems 4/4 · Crew photo saved';
     const r = $('#winRank'); if (r) r.textContent = 'ESCAPE RANK · S';
     const wb = $('#winBest'); if (wb) { wb.hidden = false; wb.textContent = '★ NEW BEST — 03:07 · RANK S'; }
     openPanel(elements.winPanel);

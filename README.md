@@ -1,6 +1,6 @@
 # KESTREL POD
 
-Wake alone in a crashed escape pod and work through its four linked locks to reach the exit. Read the room, recover the crew log, and watch the repeating signal before the pod’s emergency power runs out.
+Wake alone in a crashed escape pod and work through its three compartment locks, then restore the distress beacon to release the exit. Read the room, recover the crew log, and watch the repeating signal before the pod’s emergency power runs out.
 
 ## How to play
 
@@ -13,7 +13,7 @@ Serve the repository as static files and open `game/`, or open `game/index.html`
 - Click the Log Page in your inventory to read it again.
 - Press **H** or the Hint button for a graduated hint (three levels per lock). Clicking the Log Page or Star Chart in the inventory reopens its clue. Press **R** after escaping to restart.
 
-## The locks
+## The three locks and the beacon finale
 
 Lock A is the console drawer. Its clue is stamped on the pod’s wall nameplate.
 
@@ -21,7 +21,7 @@ Lock B is the floor hatch. The recovered Log Page contains its dial clue.
 
 Lock C is the porthole star chart. Beneath the floor hatch, beside the fuse, lies a hand-drawn chart: touch Vega, Rigel, Antares, Polaris and Sirius in order to align the way home.
 
-Lock D is the exit hatch. Restore its power with the fuse, complete the star alignment, then follow the repeating signal lamps on the wall.
+The beacon finale (D) is not a fourth lock: fit the recovered fuse into the exit panel, then repeat the repeating signal-lamp order (blue-red-green-blue, shape-coded circle/triangle/square so it never depends on color alone) to route the distress signal and release the hatch.
 
 ## Files
 
@@ -51,13 +51,13 @@ For staged screenshots, add one of these query strings to `game/index.html`:
 - Emergency power drains over time and surges back each time a lock is solved.
 - Win screen traces the aligned constellation and the answered beacon waveform.
 
-- Mission checklist: a live A-D tracker in the room marks the current lock and checks off each solved lock (LOCKS n/4 in the objective too).
+- Mission checklist: a live A-D tracker in the room marks the current lock and checks off each solved lock (SYSTEMS n/4 in the objective too).
 - Inspectable room: bunk and vent open inspection cards; searching the bunk recovers the Crew Photo collectible, kept in inventory and remembered in the rescue epilogue.
 - Rescue epilogue: the win screen closes the story and reports time, moves, wrong tries and whether the crew photo was saved.
 
 - Pod schematic: the mission panel carries a blueprint of the pod with A-D markers that pulse on the current lock and turn green as locks fall.
 - Oxygen + alarm phases: oxygen drains over time and recovers a little per lock; the HUD alarm phase (NOMINAL/CAUTION/CRITICAL/RESCUE) drives the room's red vignette.
-- Shape-coded signal: lamps and wire terminals carry circle/triangle/square symbols as well as colors, so Lock D never depends on color alone.
+- Shape-coded signal: lamps and wire terminals carry circle/triangle/square symbols as well as colors, so the beacon finale never depends on color alone.
 - Worn keypad + hatch pressure: the four code keys are visibly fingerprint-worn, and the dial panel's pressure gauge rises as the hatch combination nears release.
 
 - Best-run persistence: your fastest escape and rank are kept in localStorage, shown on the title screen as a target to beat and celebrated as NEW BEST on the win screen.

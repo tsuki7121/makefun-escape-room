@@ -250,7 +250,7 @@
         </div>
 
         <aside id="missionChecklist" class="mission-checklist" aria-label="Mission checklist">
-          <p class="mission-title">MISSION <span id="missionCount">LOCKS 0/4</span></p>
+          <p class="mission-title">MISSION <span id="missionCount">SYSTEMS 0/4</span></p>
           <svg class="pod-schematic" viewBox="0 0 200 68" role="img" aria-label="Pod schematic: lock locations">
             <rect x="4" y="4" width="192" height="50" rx="25" class="sch-hull"/>
             <circle cx="34" cy="29" r="14" class="sch-zone"/>
@@ -268,7 +268,7 @@
             <li id="missionA"><i>○</i><b>A</b> KEYPAD · nameplate</li>
             <li id="missionB"><i>○</i><b>B</b> DIALS · crew log</li>
             <li id="missionC"><i>○</i><b>C</b> STARS · way home</li>
-            <li id="missionD"><i>○</i><b>D</b> WIRES · beacon</li>
+            <li id="missionD"><i>○</i><b>D</b> BEACON · signal wires</li>
           </ul>
         </aside>
 
@@ -279,12 +279,12 @@
 
       <div id="titleScreen" class="title-screen">
         <div class="title-card">
-          <p class="eyebrow">A SINGLE-ROOM ESCAPE · FOUR LOCKS · ONE WAY HOME</p>
+          <p class="eyebrow">A SINGLE-ROOM ESCAPE · THREE LOCKS · ONE DISTRESS SIGNAL</p>
           <h2 class="title-big">KESTREL<br>POD</h2>
           <p class="title-sub">You wake alone in a crashed escape pod, orbiting a ringed giant.<br>Read the room. Recover the log. Align the stars. Open the airlock.</p>
-          <div class="title-locks"><span>A · KEYPAD</span><span>B · DIALS</span><span>C · STAR CHART</span><span>D · SIGNAL WIRES</span></div>
+          <div class="title-locks"><span>A · KEYPAD</span><span>B · DIALS</span><span>C · STAR CHART</span><span class="beacon-chip">D · BEACON FINALE</span></div>
           <button id="beginBtn" class="begin-button" type="button">BEGIN ESCAPE</button>
-          <p class="title-features">4 LOCKS · CLUE JOURNAL · SAVE THE CREW PHOTO · S-RANK ENDING</p>
+          <p class="title-features">3 LOCKS + BEACON · CLUE JOURNAL · CREW PHOTO · S-RANK</p>
           <p class="title-help">≈5 minutes · Mouse + keyboard · Hints with <kbd>H</kbd> · Sound on recommended</p>
           <p id="bestRun" class="best-run" hidden></p>
         </div>
@@ -400,7 +400,7 @@ The door remembers the signal order.</p>
           <li><b>A</b> Nameplate SN 7391 opened the drawer</li>
           <li><b>B</b> Crew log dials 4-1-8 freed fuse + chart</li>
           <li><b>C</b> Vega → Sirius aligned the way home</li>
-          <li><b>D</b> Beacon order blue-red-green-blue released the hatch</li>
+          <li><b>D</b> Beacon finale: blue-red-green-blue released the hatch</li>
         </ul>
         <button id="winRestart" class="primary-button" type="button">Play again <kbd>R</kbd></button>
       </section>
