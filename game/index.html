@@ -37,7 +37,12 @@
           <span id="chipD" class="lock-chip" aria-label="Lock D: unsolved">D</span>
         </div>
 
-        <div class="power-readout" aria-label="Emergency power"><span class="power-label">POWER</span><div id="powerMeter" class="power-track" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="powerFill" class="power-fill"></span></div></div>
+        <div class="power-readout" aria-label="Pod systems">
+          <span class="power-label">POWER</span>
+          <div id="powerMeter" class="power-track" role="meter" aria-label="Emergency power" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="powerFill" class="power-fill"></span></div>
+          <span class="power-label">OXYGEN <b id="alarmPhase" class="alarm-phase">CAUTION</b></span>
+          <div id="o2Meter" class="power-track" role="meter" aria-label="Oxygen" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"><span id="o2Fill" class="o2-fill"></span></div>
+        </div>
         <nav class="hud-controls" aria-label="Game controls">
           <button id="hintBtn" class="hud-button" type="button" hidden aria-label="Get a hint (H)">Hint <kbd>H</kbd></button>
           <button id="soundBtn" class="hud-button" type="button" aria-pressed="false" aria-label="Mute sound">Sound: on</button>
@@ -97,11 +102,11 @@
         <div id="signalBox" class="signal-box" role="group" aria-label="Signal lamps">
           <span class="signal-label">SIGNAL</span>
           <div class="signal-lamps">
-            <span class="lamp" data-color="blue" role="img" aria-label="Blue signal lamp"><span class="lamp-core" aria-hidden="true"></span></span>
-            <span class="lamp" data-color="red" role="img" aria-label="Red signal lamp"><span class="lamp-core" aria-hidden="true"></span></span>
-            <span class="lamp" data-color="green" role="img" aria-label="Green signal lamp"><span class="lamp-core" aria-hidden="true"></span></span>
+            <span class="lamp" data-color="blue" role="img" aria-label="Blue circle signal lamp"><span class="lamp-core" aria-hidden="true"></span><span class="lamp-shape" aria-hidden="true">●</span></span>
+            <span class="lamp" data-color="red" role="img" aria-label="Red triangle signal lamp"><span class="lamp-core" aria-hidden="true"></span><span class="lamp-shape" aria-hidden="true">▲</span></span>
+            <span class="lamp" data-color="green" role="img" aria-label="Green square signal lamp"><span class="lamp-core" aria-hidden="true"></span><span class="lamp-shape" aria-hidden="true">■</span></span>
           </div>
-          <span class="signal-caption">AUTO BEACON · REPEATING</span>
+          <span class="signal-caption">BEACON · SHAPE-CODED</span>
           <span class="rivet rivet-top-left" aria-hidden="true"></span>
           <span class="rivet rivet-bottom-right" aria-hidden="true"></span>
         </div>
@@ -210,17 +215,17 @@
             <button class="wire" data-color="red" type="button" aria-label="Red wire terminal" disabled>
               <span class="wire-lead" aria-hidden="true"></span>
               <span class="wire-terminal" aria-hidden="true"></span>
-              <span class="wire-label">RED</span>
+              <span class="wire-label">▲ RED</span>
             </button>
             <button class="wire" data-color="green" type="button" aria-label="Green wire terminal" disabled>
               <span class="wire-lead" aria-hidden="true"></span>
               <span class="wire-terminal" aria-hidden="true"></span>
-              <span class="wire-label">GREEN</span>
+              <span class="wire-label">■ GREEN</span>
             </button>
             <button class="wire" data-color="blue" type="button" aria-label="Blue wire terminal" disabled>
               <span class="wire-lead" aria-hidden="true"></span>
               <span class="wire-terminal" aria-hidden="true"></span>
-              <span class="wire-label">BLUE</span>
+              <span class="wire-label">● BLUE</span>
             </button>
           </div>
         </div>
@@ -246,6 +251,19 @@
 
         <aside id="missionChecklist" class="mission-checklist" aria-label="Mission checklist">
           <p class="mission-title">MISSION <span id="missionCount">LOCKS 0/4</span></p>
+          <svg class="pod-schematic" viewBox="0 0 200 68" role="img" aria-label="Pod schematic: lock locations">
+            <rect x="4" y="4" width="192" height="50" rx="25" class="sch-hull"/>
+            <circle cx="34" cy="29" r="14" class="sch-zone"/>
+            <rect x="72" y="15" width="34" height="28" rx="4" class="sch-zone"/>
+            <rect x="116" y="35" width="30" height="14" rx="3" class="sch-zone"/>
+            <circle cx="172" cy="29" r="16" class="sch-zone"/>
+            <g id="schA" class="sch-marker"><circle cx="89" cy="29" r="8"/><text x="89" y="33">A</text></g>
+            <g id="schB" class="sch-marker"><circle cx="131" cy="42" r="8"/><text x="131" y="46">B</text></g>
+            <g id="schC" class="sch-marker"><circle cx="34" cy="29" r="8"/><text x="34" y="33">C</text></g>
+            <g id="schD" class="sch-marker"><circle cx="172" cy="29" r="8"/><text x="172" y="33">D</text></g>
+            <text x="34" y="64" class="sch-cap">PORTHOLE</text>
+            <text x="172" y="64" class="sch-cap">AIRLOCK</text>
+          </svg>
           <ul>
             <li id="missionA"><i>○</i><b>A</b> KEYPAD · nameplate</li>
             <li id="missionB"><i>○</i><b>B</b> DIALS · crew log</li>
@@ -266,7 +284,7 @@
           <p class="title-sub">You wake alone in a crashed escape pod, orbiting a ringed giant.<br>Read the room. Recover the log. Align the stars. Open the airlock.</p>
           <div class="title-locks"><span>A · KEYPAD</span><span>B · DIALS</span><span>C · STAR CHART</span><span>D · SIGNAL WIRES</span></div>
           <button id="beginBtn" class="begin-button" type="button">BEGIN ESCAPE</button>
-          <p class="title-features">MISSION CHECKLIST · CLUE JOURNAL · CREW PHOTO · RESCUE EPILOGUE</p>
+          <p class="title-features">POD SCHEMATIC · OXYGEN + ALARM · SHAPE-CODED WIRES · CREW PHOTO</p>
           <p class="title-help">Mouse + keyboard · Hints with <kbd>H</kbd> · Sound on recommended</p>
         </div>
       </div>
@@ -295,17 +313,18 @@
         <p class="eyebrow">LOCK A · CONSOLE DRAWER</p>
         <h2 id="keypadTitle">Access code</h2>
         <p class="panel-description" id="keypadDesc">Enter the four-digit identification code.</p>
+        <p class="serial-strip">CLUE ON THE WALL · POD NAMEPLATE SERIAL — FOUR DIGITS</p>
         <output id="keypadDisplay" class="keypad-display" aria-label="Entered code" aria-live="polite">____</output>
         <div class="keypad-grid" role="group" aria-label="Numeric keypad">
-          <button class="key" type="button" data-key="1">1</button>
+          <button class="key worn" type="button" data-key="1">1</button>
           <button class="key" type="button" data-key="2">2</button>
-          <button class="key" type="button" data-key="3">3</button>
+          <button class="key worn" type="button" data-key="3">3</button>
           <button class="key" type="button" data-key="4">4</button>
           <button class="key" type="button" data-key="5">5</button>
           <button class="key" type="button" data-key="6">6</button>
-          <button class="key" type="button" data-key="7">7</button>
+          <button class="key worn" type="button" data-key="7">7</button>
           <button class="key" type="button" data-key="8">8</button>
-          <button class="key" type="button" data-key="9">9</button>
+          <button class="key worn" type="button" data-key="9">9</button>
           <button class="key key-clear" type="button" data-key="C" aria-label="Clear code">C</button>
           <button class="key" type="button" data-key="0">0</button>
           <button class="key key-submit" type="button" data-key="OK" aria-label="Submit code">OK</button>
@@ -336,6 +355,7 @@
             <button class="dial-down" type="button" aria-label="Decrease third dial">▼</button>
           </div>
         </div>
+        <div class="dial-pressure" aria-label="Hatch pressure"><span>HATCH PRESSURE</span><div class="pressure-track"><span id="dialPressureFill"></span></div></div>
         <button id="dialOpenBtn" class="primary-button" type="button">Release hatch</button>
         <p id="dialFailHint" class="fail-hint" hidden></p>
         <p class="panel-help"><kbd>←</kbd> <kbd>→</kbd> select · <kbd>↑</kbd> <kbd>↓</kbd> turn · <kbd>Enter</kbd> release · <kbd>Esc</kbd> close</p>

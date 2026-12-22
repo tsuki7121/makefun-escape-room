@@ -141,6 +141,15 @@ function updateEmergencyPower(now = Date.now()) {
   const percent = Math.max(18, 100 - (now - powerRefilledAt) / 1200);
   if (elements.powerFill) elements.powerFill.style.width = `${percent}%`;
   if (elements.powerMeter) elements.powerMeter.setAttribute('aria-valuenow', String(Math.round(percent)));
+  const locksDone = [state.drawerOpen, state.hatchOpen, state.starsDone, state.doorOpen].filter(Boolean).length;
+  const elapsedMin = Math.max(0, (now - state.startedAt) / 60000);
+  const o2 = state.doorOpen ? 100 : Math.max(24, Math.min(100, 96 - elapsedMin * 4 + locksDone * 7));
+  const o2Fill = $('#o2Fill'); if (o2Fill) o2Fill.style.width = `${o2}%`;
+  const o2Meter = $('#o2Meter'); if (o2Meter) o2Meter.setAttribute('aria-valuenow', String(Math.round(o2)));
+  const phase = state.doorOpen ? 'RESCUE' : (percent < 38 || o2 < 45) ? 'CRITICAL' : (percent < 72 || o2 < 78) ? 'CAUTION' : 'NOMINAL';
+  const phaseEl = $('#alarmPhase');
+  if (phaseEl) { phaseEl.textContent = phase; phaseEl.dataset.phase = phase.toLowerCase(); }
+  document.body.dataset.alarm = phase.toLowerCase();
 }
 function updateHintVisibility(now = Date.now()) {
   const shouldShow = stateOfGame() !== 'escaped';
@@ -164,6 +173,11 @@ function render() {
     li.classList.toggle('done', done);
     li.classList.toggle('current', !done && locksDone === i);
     const mark = li.querySelector('i'); if (mark) mark.textContent = done ? '✓' : '○';
+  });
+  [['#schA', progress.a], ['#schB', progress.b], ['#schC', progress.c], ['#schD', progress.d]].forEach(([sel, done], i) => {
+    const g = $(sel); if (!g) return;
+    g.classList.toggle('done', done);
+    g.classList.toggle('current', !done && locksDone === i);
   });
   const slotPhoto = $('#slotPhoto');
   if (slotPhoto) {
@@ -266,6 +280,11 @@ function render() {
     digit.textContent = String(state.dials[index]);
   });
 
+  const pressureFill = $('#dialPressureFill');
+  if (pressureFill) {
+    const correct = state.dials.filter((v, i) => v === CODES.dial[i]).length;
+    pressureFill.style.width = `${state.hatchOpen ? 100 : correct * 33}%`;
+  }
   const wires = $$('.wire');
   wires.forEach((wire) => {
     const sequenceIndex = CODES.wireOrder
